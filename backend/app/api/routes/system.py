@@ -1,11 +1,13 @@
 """System API routes."""
 
 from fastapi import APIRouter
+
 from app.core.config import APP_VERSION, MODEL_NAME
 
 router = APIRouter(tags=["System"])
 
-@app.get("/")
+
+@router.get("/")
 def home():
     return {
         "message": "Welcome to SkillSync AI Resume Matcher",
@@ -25,12 +27,10 @@ def home():
     }
 
 
-
-@app.get("/health")
+@router.get("/health")
 def health():
     return {
         "status": "healthy",
         "application": "SkillSync",
         "model": MODEL_NAME
     }
-
