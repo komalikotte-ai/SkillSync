@@ -1,0 +1,49 @@
+
+"""Central configuration for the SkillSync backend."""
+
+import os
+
+APP_NAME = os.getenv(
+    "SKILLSYNC_APP_NAME",
+    "SkillSync AI Resume Matcher"
+)
+
+APP_DESCRIPTION = os.getenv(
+    "SKILLSYNC_APP_DESCRIPTION",
+    "AI-powered resume and job description matching"
+)
+
+APP_VERSION = os.getenv("SKILLSYNC_APP_VERSION", "2.0.0")
+
+MODEL_NAME = os.getenv(
+    "SKILLSYNC_MODEL_NAME",
+    "all-MiniLM-L6-v2"
+)
+
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+]
+
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "SKILLSYNC_ALLOWED_ORIGINS",
+        ",".join(DEFAULT_ALLOWED_ORIGINS)
+    ).split(",")
+    if origin.strip()
+]
+
+MAX_UPLOAD_BYTES = int(
+    os.getenv("SKILLSYNC_MAX_UPLOAD_BYTES", str(5 * 1024 * 1024))
+)
+
+MAX_RESUME_CHARACTERS = int(
+    os.getenv("SKILLSYNC_MAX_RESUME_CHARACTERS", "50000")
+)
+
+MAX_JOB_DESCRIPTION_CHARACTERS = int(
+    os.getenv("SKILLSYNC_MAX_JOB_DESCRIPTION_CHARACTERS", "30000")
+)
