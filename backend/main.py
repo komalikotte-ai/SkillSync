@@ -1,16 +1,13 @@
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import UploadFile, File, Form, HTTPException
 from sentence_transformers import SentenceTransformer
 import fitz
 import re
 
+from app.core.application import create_app
+
 from app.core.config import (
-    APP_NAME,
-    APP_DESCRIPTION,
-    APP_VERSION,
     MODEL_NAME,
-    ALLOWED_ORIGINS,
     MAX_UPLOAD_BYTES,
     MAX_RESUME_CHARACTERS,
     MAX_JOB_DESCRIPTION_CHARACTERS,
@@ -21,25 +18,11 @@ from app.core.config import (
 # 1. CREATE FASTAPI APPLICATION
 # ==================================================
 
-app = FastAPI(
-    title=APP_NAME,
-    description=APP_DESCRIPTION,
-    version=APP_VERSION
-)
-
+app = create_app()
 
 # ==================================================
 # 2. CORS - CONNECT REACT FRONTEND
 # ==================================================
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 # ==================================================
 # 3. LOAD AI MODEL
@@ -238,7 +221,7 @@ def home():
     return {
         "message": "Welcome to SkillSync AI Resume Matcher",
         "status": "running",
-        "version": APP_VERSION,
+        "version": app.version,
         "features": [
             "Resume PDF upload",
             "Job description PDF upload",
