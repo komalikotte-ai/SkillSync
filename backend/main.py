@@ -1,39 +1,28 @@
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import UploadFile, File, Form, HTTPException
 from sentence_transformers import SentenceTransformer
 import fitz
 import re
+
+from app.core.application import create_app
+
+from app.core.config import (
+    MODEL_NAME,
+    MAX_UPLOAD_BYTES,
+    MAX_RESUME_CHARACTERS,
+    MAX_JOB_DESCRIPTION_CHARACTERS,
+)
 
 
 # ==================================================
 # 1. CREATE FASTAPI APPLICATION
 # ==================================================
 
-app = FastAPI(
-    title="SkillSync AI Resume Matcher",
-    description="AI-powered resume and job description matching",
-    version="2.0.0"
-)
-
+app = create_app()
 
 # ==================================================
 # 2. CORS - CONNECT REACT FRONTEND
 # ==================================================
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:5174",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 # ==================================================
 # 3. LOAD AI MODEL
@@ -41,7 +30,7 @@ app.add_middleware(
 
 print("Loading SkillSync AI model...")
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+model = SentenceTransformer(MODEL_NAME)
 
 print("SkillSync AI model loaded successfully!")
 
@@ -165,10 +154,10 @@ async def read_job_description_file(
             detail="The job description file is empty."
         )
 
-    if len(file_bytes) > 5 * 1024 * 1024:
+    if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=400,
-            detail="Job description file must be smaller than 5 MB."
+            detail=f"Job description file must be smaller than {MAX_UPLOAD_BYTES / (1024 * 1024):g} MB."
         )
 
     if filename.endswith(".pdf"):
@@ -232,7 +221,7 @@ def home():
     return {
         "message": "Welcome to SkillSync AI Resume Matcher",
         "status": "running",
-        "version": "2.0.0",
+        "version": app.version,
         "features": [
             "Resume PDF upload",
             "Job description PDF upload",
@@ -256,7 +245,7 @@ def health():
     return {
         "status": "healthy",
         "application": "SkillSync",
-        "model": "all-MiniLM-L6-v2"
+        "model": MODEL_NAME
     }
 
 
@@ -292,10 +281,10 @@ async def analyze_resume(
             detail="The resume file is empty."
         )
 
-    if len(resume_bytes) > 5 * 1024 * 1024:
+    if len(resume_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=400,
-            detail="Resume must be smaller than 5 MB."
+            detail=f"Resume must be smaller than {MAX_UPLOAD_BYTES / (1024 * 1024):g} MB."
         )
 
     if not resume_bytes.startswith(b"%PDF-"):
@@ -307,7 +296,7 @@ async def analyze_resume(
     resume_text = extract_pdf_text(resume_bytes)
 
     # Limit text processed by the AI model.
-    resume_text = resume_text[:50000]
+    resume_text = resume_text[:MAX_RESUME_CHARACTERS]
 
 
     # --------------------------------------------------
@@ -334,10 +323,10 @@ async def analyze_resume(
             )
         )
 
-    if len(job_text) > 30000:
+    if len(job_text) > MAX_JOB_DESCRIPTION_CHARACTERS:
         raise HTTPException(
             status_code=400,
-            detail="Job description must be under 30,000 characters."
+            detail=f"Job description must be under {MAX_JOB_DESCRIPTION_CHARACTERS:,} characters."
         )
 
 
