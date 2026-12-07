@@ -5,6 +5,8 @@ from sentence_transformers import SentenceTransformer
 import fitz
 import re
 
+from app.schemas.analysis import AnalysisRequest
+
 from app.core.config import (
     MODEL_NAME,
     MAX_UPLOAD_BYTES,
@@ -192,6 +194,16 @@ async def analyze_resume(
     # --------------------------------------------------
     # A. VALIDATE RESUME
     # --------------------------------------------------
+
+    try:
+        validated_request = AnalysisRequest(job_description=job_description)
+        job_description = validated_request.job_description
+    except Exception as exc:
+        from fastapi import HTTPException
+        raise HTTPException(
+            status_code=422,
+            detail="Job description text exceeds the allowed length or is invalid.",
+        ) from exc
 
     if (
         not resume.filename
