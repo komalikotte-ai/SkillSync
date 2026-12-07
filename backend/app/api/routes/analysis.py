@@ -6,6 +6,7 @@ import fitz
 import re
 
 from app.schemas.analysis import AnalysisRequest
+from app.schemas.analysis_response import AnalysisResponse
 
 from app.core.config import (
     MODEL_NAME,
@@ -184,7 +185,7 @@ def extract_skills(text: str) -> list:
 
 
 
-@app.post("/analyze")
+@router.post("/analyze", response_model=AnalysisResponse)
 async def analyze_resume(
     resume: UploadFile = File(...),
     job_description: str = Form(""),

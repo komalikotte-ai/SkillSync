@@ -1,0 +1,27 @@
+"""Response schemas for resume analysis."""
+
+from typing import Literal
+from pydantic import BaseModel
+
+
+class ScoreBreakdown(BaseModel):
+    semantic_similarity_weight: int
+    skill_match_weight: int
+    semantic_similarity_score: float
+    skill_match_percentage: float | None
+
+
+class AnalysisResponse(BaseModel):
+    filename: str
+    job_description_source: Literal["file", "text"]
+    match_score: float
+    semantic_similarity_score: float
+    skill_match_percentage: float | None
+    score_breakdown: ScoreBreakdown
+    matched_skills: list[str]
+    missing_skills: list[str]
+    resume_skills: list[str]
+    required_skills: list[str]
+    suggestions: list[str]
+    resume_characters_analyzed: int
+    note: str
