@@ -37,3 +37,11 @@ test("rejects non-HTTP protocols", () => {
     /must use HTTP or HTTPS/
   );
 });
+
+
+test("rejects URLs containing embedded usernames or passwords", () => {
+  assert.throws(
+    () => normalizeApiBaseUrl("https://user:secret@api.example.com"),
+    /must not contain embedded credentials/
+  );
+});

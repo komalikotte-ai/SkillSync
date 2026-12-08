@@ -24,6 +24,10 @@ export function normalizeApiBaseUrl(value) {
     throw new Error("VITE_API_URL must use HTTP or HTTPS.");
   }
 
+  if (parsed.username || parsed.password) {
+    throw new Error("VITE_API_URL must not contain embedded credentials.");
+  }
+
   return candidate.replace(/\/+$/, "");
 }
 
