@@ -22,6 +22,20 @@ import "./App.css";
 
 import { API_URL } from "./config/api";
 
+function getApiErrorMessage(detail) {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail.map((item) => {
+      if (!item || typeof item !== "object") return "";
+      const location = Array.isArray(item.loc) ? item.loc.filter((part) => part !== "body").join(" → ") : "";
+      const message = typeof item.msg === "string" ? item.msg : "Invalid input";
+      return location ? `${location}: ${message}` : message;
+    }).filter(Boolean);
+    if (messages.length) return messages.join("; ");
+  }
+  return "Analysis failed. Please check your files and try again.";
+}
+
 function getLearningRoadmap(missingSkills = []) {
   const skills = [...new Set(missingSkills)].slice(0, 6);
 
@@ -196,12 +210,7 @@ function App() {
       }
 
       if (!response.ok) {
-        const message =
-          typeof data.detail === "string"
-            ? data.detail
-            : "Analysis failed. Please check your files and try again.";
-
-        throw new Error(message);
+        throw new Error(getApiErrorMessage(data.detail));
       }
 
       setResult(data);
