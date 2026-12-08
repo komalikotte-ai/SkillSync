@@ -1576,3 +1576,9 @@ a {
     outline-offset: 2px;
   }
 }
+.showcase-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
