@@ -230,8 +230,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function selectFile(event, type) {
-    const file = event.target.files?.[0] || null;
+  function selectFile(input, type, file = input.files?.[0]) {
     setError("");
     setResult(null);
 
@@ -240,7 +239,7 @@ function App() {
     if (type === "resume") {
       if (!file.name.toLowerCase().endsWith(".pdf")) {
         setResume(null);
-        event.target.value = "";
+       input.value = "";
         setError("Please choose a resume in PDF format.");
         return;
       }
@@ -487,9 +486,26 @@ function App() {
                   Your resume <span>*</span>
                 </label>
 
-                <div
-                  className="upload-box"
-                  role="button"
+               <div
+  className="upload-box"
+  onDragOver={(event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  }}
+  onDrop={(event) => {
+    event.preventDefault();
+
+    const files = event.dataTransfer.files;
+    if (files.length !== 1) {
+      setError("Please drop one resume PDF at a time.");
+      return;
+    }
+
+    const input = resumeInputRef.current;
+    input.value = "";
+    selectFile(input, "resume", files[0]);
+  }}
+  role="button"
                   tabIndex={0}
                   onClick={() => resumeInputRef.current?.click()}
                   onKeyDown={(event) => {
