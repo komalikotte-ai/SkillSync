@@ -19,7 +19,7 @@ from app.services.upload_validation import read_upload_limited
 from app.services.text_decoding import decode_job_description_text
 
 
-def _normalize_extracted_text(text: str) -> str:
+def normalize_extracted_text(text: str) -> str:
     """Normalize whitespace and common Unicode artifacts."""
     text = unicodedata.normalize("NFKC", text)
     text = (
@@ -83,7 +83,7 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
             detail="Unable to read the PDF. Please upload a valid PDF."
         ) from exc
 
-    text = _normalize_extracted_text("\n\n".join(page_text))
+    text = normalize_extracted_text("\n\n".join(page_text))
     if not text:
         raise HTTPException(
             status_code=400,
