@@ -813,6 +813,14 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                 <p>
                   Results for <strong>{result.filename || resume?.name}</strong>
                 </p>
+                {(result.resume_characters_analyzed != null ||
+                  result.job_description_characters_analyzed != null) && (
+                  <p className="analysis-metadata">
+                    Analyzed text: {Number(result.resume_characters_analyzed || 0).toLocaleString()} resume characters
+                    {result.job_description_characters_analyzed != null &&
+                      ` · ${Number(result.job_description_characters_analyzed).toLocaleString()} job description characters`}
+                  </p>
+                )}
               </div>
 
               <button
