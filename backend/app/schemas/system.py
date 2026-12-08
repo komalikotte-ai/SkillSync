@@ -24,3 +24,5 @@ class CapabilitiesResponse(BaseModel):
     max_job_description_characters: int
     max_pdf_pages: int
     max_docx_uncompressed_bytes: int
+    semantic_similarity_weight: int
+    skill_match_weight: int
