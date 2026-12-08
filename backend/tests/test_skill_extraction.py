@@ -1,0 +1,99 @@
+import unittest
+
+from app.services.skill_extraction import (
+    extract_skills,
+    extract_categorized_skills,
+)
+
+
+class SkillExtractionTests(unittest.TestCase):
+
+    def test_extracts_programming_languages(self):
+        result = extract_skills(
+            "Developed applications using Python, Java and JavaScript."
+        )
+
+        self.assertIn("Python", result)
+        self.assertIn("Java", result)
+        self.assertIn("JavaScript", result)
+
+    def test_extracts_soft_skills(self):
+        result = extract_categorized_skills(
+            "Strong communication, teamwork and leadership skills."
+        )
+
+        self.assertIn(
+            "Communication",
+            result["soft_skills"]
+        )
+        self.assertIn(
+            "Teamwork",
+            result["soft_skills"]
+        )
+        self.assertIn(
+            "Leadership",
+            result["soft_skills"]
+        )
+
+    def test_extracts_multiple_categories(self):
+        result = extract_categorized_skills(
+            "Python, React, PostgreSQL, Docker and problem solving."
+        )
+
+        self.assertIn("Python", result["programming_languages"])
+        self.assertIn("React", result["web_development"])
+        self.assertIn("PostgreSQL", result["databases"])
+        self.assertIn("Docker", result["cloud_devops"])
+        self.assertIn("Problem Solving", result["soft_skills"])
+
+    def test_normalizes_aliases(self):
+        result = extract_skills(
+            "Experienced in JS, TS, ML and AI."
+        )
+
+        self.assertIn("JavaScript", result)
+        self.assertIn("TypeScript", result)
+        self.assertIn("Machine Learning", result)
+        self.assertIn("Artificial Intelligence", result)
+
+    def test_case_insensitive_matching(self):
+        result = extract_skills("python, REACT and docker")
+
+        self.assertIn("Python", result)
+        self.assertIn("React", result)
+        self.assertIn("Docker", result)
+
+    def test_avoids_duplicate_skills(self):
+        result = extract_skills(
+            "Python Python PYTHON and JavaScript JS"
+        )
+
+        self.assertEqual(result.count("Python"), 1)
+        self.assertEqual(result.count("JavaScript"), 1)
+
+    def test_does_not_match_partial_words(self):
+        result = extract_skills(
+            "I enjoy problem-solving and working with JavaScript frameworks."
+        )
+
+        self.assertNotIn("Java", result)
+
+    def test_handles_empty_input(self):
+        self.assertEqual(extract_skills(""), [])
+        self.assertEqual(extract_skills("   "), [])
+
+    def test_handles_invalid_input(self):
+        self.assertEqual(extract_skills(None), [])
+
+    def test_returns_all_categories_for_empty_text(self):
+        result = extract_categorized_skills("")
+
+        self.assertIn("programming_languages", result)
+        self.assertIn("soft_skills", result)
+
+        for skills in result.values():
+            self.assertEqual(skills, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
