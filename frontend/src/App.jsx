@@ -531,9 +531,23 @@ function App() {
                       resumeInputRef.current?.click();
                     }}
                   >
-                    {resume ? "Change" : "Browse"}
+                  {resume ? "Replace PDF" : "Choose PDF"}
                   </button>
                 </div>
+                {resume && (
+                  <button
+                    type="button"
+                    className="resume-remove"
+                    onClick={() => {
+                      setResume(null);
+                      resumeInputRef.current.value = "";
+                      setResult(null);
+                      setError("");
+                    }}
+                  >
+                    Remove file
+                  </button>
+                )}
               </div>
 
               <div className="field-block">
