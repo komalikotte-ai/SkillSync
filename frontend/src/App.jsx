@@ -362,14 +362,19 @@ function App() {
               SMARTER CAREER MATCHING
             </div>
 
-            <h1>
-              Make your next move <span>count.</span>
-            </h1>
+     <h1>
+  See how your resume <span>matches the role.</span>
+</h1>
 
-            <p>
-              Compare your resume with a job description, uncover skill gaps,
-              and get actionable suggestions to improve your application.
-            </p>
+<p>
+  Upload your resume and add a job description to see which skills
+  match, what’s missing, and where to focus next.
+</p>
+
+<a className="landing-cta" href="#analyzer">
+  Analyze my resume
+  <ArrowRight size={18} aria-hidden="true" />
+</a>
           </div>
 
           <div className="welcome-art">
