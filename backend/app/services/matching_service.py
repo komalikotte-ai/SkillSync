@@ -1,4 +1,4 @@
-﻿"""AI resume and job-description matching service."""
+"""AI resume and job-description matching service."""
 
 from fastapi import HTTPException
 
@@ -11,6 +11,7 @@ from app.services.analysis_cache import (
     build_analysis_cache_key,
 )
 from app.services.skill_extraction import extract_skills
+from app.services.scoring import calculate_match_score
 
 
 analysis_cache = AnalysisCache(
@@ -137,19 +138,13 @@ def analyze_match(
             len(matched_skills) / len(required_skills) * 100,
             1
         )
-
-        match_score = round(
-            0.6 * semantic_score + 0.4 * skill_match_percentage,
-            1
-        )
-
-        semantic_weight = 60
-        skill_weight = 40
     else:
         skill_match_percentage = None
-        match_score = semantic_score
-        semantic_weight = 100
-        skill_weight = 0
+
+    score = calculate_match_score(
+        semantic_score,
+        skill_match_percentage,
+    )
 
     suggestions = generate_suggestions(
         resume_text,
@@ -159,12 +154,12 @@ def analyze_match(
     )
 
     result = {
-        "match_score": match_score,
+        "match_score": score["match_score"],
         "semantic_similarity_score": semantic_score,
         "skill_match_percentage": skill_match_percentage,
         "score_breakdown": {
-            "semantic_similarity_weight": semantic_weight,
-            "skill_match_weight": skill_weight,
+            "semantic_similarity_weight": score["semantic_similarity_weight"],
+            "skill_match_weight": score["skill_match_weight"],
             "semantic_similarity_score": semantic_score,
             "skill_match_percentage": skill_match_percentage
         },
