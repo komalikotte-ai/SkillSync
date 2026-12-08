@@ -75,3 +75,15 @@ MAX_DOCX_UNCOMPRESSED_BYTES = max(
     1,
     int(os.getenv("SKILLSYNC_MAX_DOCX_UNCOMPRESSED_BYTES", str(20 * 1024 * 1024)))
 )
+
+# Fail fast for invalid deployment settings instead of accepting limits that
+# make document processing impossible or unintentionally disable protections.
+for setting_name, setting_value in {
+    "SKILLSYNC_MAX_UPLOAD_BYTES": MAX_UPLOAD_BYTES,
+    "SKILLSYNC_MAX_RESUME_CHARACTERS": MAX_RESUME_CHARACTERS,
+    "SKILLSYNC_MAX_JOB_DESCRIPTION_CHARACTERS": MAX_JOB_DESCRIPTION_CHARACTERS,
+    "SKILLSYNC_MAX_PDF_PAGES": MAX_PDF_PAGES,
+    "SKILLSYNC_MAX_DOCX_UNCOMPRESSED_BYTES": MAX_DOCX_UNCOMPRESSED_BYTES,
+}.items():
+    if setting_value < 1:
+        raise ValueError(f"{setting_name} must be greater than zero")
