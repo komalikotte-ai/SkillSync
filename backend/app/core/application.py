@@ -58,6 +58,12 @@ def create_app() -> FastAPI:
             raise
 
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
         duration_ms = (perf_counter() - started_at) * 1000
         request_logger.info(
             "request completed request_id=%s method=%s path=%s status_code=%s duration_ms=%.2f",
