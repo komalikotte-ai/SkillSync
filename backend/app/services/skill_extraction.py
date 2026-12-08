@@ -36,6 +36,8 @@ SKILL_CATEGORIES = {
         "Kubernetes", "Linux", "Git", "GitHub",
         "CI/CD", "MLOps", "Terraform", "Jenkins", "GitLab",
         "GitHub Actions", "Google Cloud Platform",
+        "Amazon S3", "Amazon EC2", "AWS Lambda", "CloudFormation",
+        "Azure Functions", "BigQuery",
     ],
     "tools_analytics": [
         "Power BI", "Excel", "Tableau",
@@ -91,6 +93,9 @@ SKILL_ALIASES = {
     "MS Excel": "Excel",
     "Power-BI": "Power BI",
     "React.js": "React",
+    "S3": "Amazon S3",
+    "EC2": "Amazon EC2",
+    "Lambda": "AWS Lambda",
     "Vue JS": "Vue.js",
 }
 
