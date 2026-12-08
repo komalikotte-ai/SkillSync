@@ -33,6 +33,10 @@ class ScoreBreakdownSchemaTests(unittest.TestCase):
                 skill_match_percentage=50,
             )
 
+    def test_rejects_weights_that_do_not_add_up_to_one_hundred(self):
+        with self.assertRaises(ValidationError):
+            ScoreBreakdown(semantic_similarity_weight=60, skill_match_weight=30, semantic_similarity_score=75, skill_match_percentage=50)
+
     def test_allows_unavailable_skill_coverage(self):
         result = ScoreBreakdown(
             semantic_similarity_weight=100,
