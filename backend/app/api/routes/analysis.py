@@ -85,6 +85,8 @@ async def analyze_resume(
     else:
         resume_text = extract_docx_text(resume_bytes)
 
+    resume_characters_available = len(resume_text)
+    resume_text_truncated = resume_characters_available > MAX_RESUME_CHARACTERS
     resume_text = resume_text[:MAX_RESUME_CHARACTERS]
 
     if jd_file is not None and jd_file.filename:
@@ -124,6 +126,8 @@ async def analyze_resume(
         **analysis,
         "work_experience": work_experience,
         "resume_characters_analyzed": len(resume_text),
+        "resume_characters_available": resume_characters_available,
+        "resume_text_truncated": resume_text_truncated,
         "job_description_characters_analyzed": len(job_text),
         "note": (
             "The match score combines semantic text similarity "
