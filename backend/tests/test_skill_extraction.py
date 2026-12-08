@@ -98,6 +98,10 @@ class SkillExtractionTests(unittest.TestCase):
         self.assertIn("Jupyter", result["tools_analytics"])
         self.assertIn("Databricks", result["tools_analytics"])
 
+    def test_maps_sql_server_aliases_to_specific_canonical_skill(self):
+        result = extract_skills("MS SQL and Microsoft SQL Server")
+        self.assertIn("SQL Server", result)
+
     def test_alias_extraction_does_not_leak_between_calls(self):
         extract_categorized_skills("JS and ML")
         result = extract_categorized_skills("Python")
