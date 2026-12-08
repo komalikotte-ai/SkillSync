@@ -33,6 +33,15 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         self.assertEqual(result[0]["start_date"], "Sept 2023")
         self.assertEqual(result[0]["end_date"], "Dec 2023")
 
+    def test_recognizes_dotted_month_abbreviations(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nDeveloper | Example Co\nJan. 2023 - Sept. 2023\n"
+            "• Built internal tools"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["start_date"], "Jan. 2023")
+        self.assertEqual(result[0]["end_date"], "Sept. 2023")
+
     def test_detects_current_employment(self):
         result = extract_work_experience(
             "PROFESSIONAL EXPERIENCE\nDeveloper Intern | Tech Company\n"
