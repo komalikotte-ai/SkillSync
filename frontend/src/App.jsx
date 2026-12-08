@@ -1036,6 +1036,35 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
               </div>
             </div>
 
+            <section className="panel category-insights-panel" aria-labelledby="category-insights-heading">
+              <div className="skills-title purple-text">
+                <BrainCircuit size={21} />
+                <h3 id="category-insights-heading">Skill insights by category</h3>
+              </div>
+              <p className="skills-description">
+                Review recognized skills grouped by their technical area. Categories only include skills detected in the uploaded documents.
+              </p>
+              {Object.entries(result.categorized_matched_skills || {}).some(([, items]) => items.length) ||
+              Object.entries(result.categorized_missing_skills || {}).some(([, items]) => items.length) ? (
+                <div className="category-insights-list">
+                  {Object.keys({ ...(result.categorized_matched_skills || {}), ...(result.categorized_missing_skills || {}) }).map((category) => {
+                    const matched = result.categorized_matched_skills?.[category] || [];
+                    const missing = result.categorized_missing_skills?.[category] || [];
+                    if (!matched.length && !missing.length) return null;
+                    return (
+                      <article className="category-insight" key={category}>
+                        <h4>{category.replaceAll("_", " ")}</h4>
+                        {matched.length > 0 && <p><strong>Matched:</strong> {matched.join(", ")}</p>}
+                        {missing.length > 0 && <p><strong>Missing:</strong> {missing.join(", ")}</p>}
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="empty-state">No categorized skill details were returned for this analysis.</p>
+              )}
+            </section>
+
             {/* OPTION 2: PERSONALIZED LEARNING ROADMAP */}
             <div className="panel roadmap-panel">
               <div className="skills-title purple-text">
