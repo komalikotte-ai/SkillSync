@@ -8,12 +8,13 @@ SKILL_CATEGORIES = {
     "programming_languages": [
         "Python", "Java", "JavaScript", "TypeScript",
         "C", "C++", "C#", "SQL", "PHP", "Ruby", "Go",
-        "Rust", "Kotlin", "Swift",
+        "Rust", "Kotlin", "Swift", "Scala", "Dart", "R", "MATLAB",
     ],
     "web_development": [
         "HTML", "CSS", "React", "Angular", "Vue.js",
         "Node.js", "Express.js", "FastAPI", "Flask",
-        "Django", "REST API", "GraphQL",
+        "Django", "REST API", "GraphQL", "Next.js", "Svelte",
+        "Spring Boot", ".NET", "ASP.NET Core", "Tailwind CSS", "Bootstrap",
     ],
     "data_science_ai": [
         "Machine Learning", "Deep Learning",
@@ -21,20 +22,25 @@ SKILL_CATEGORIES = {
         "Data Science", "Pandas", "NumPy",
         "Scikit-learn", "TensorFlow", "PyTorch",
         "NLP", "Natural Language Processing",
-        "Computer Vision", "Statistics",
+        "Computer Vision", "Statistics", "Generative AI",
+        "Large Language Models", "Retrieval-Augmented Generation",
+        "OpenCV", "MLflow",
     ],
     "databases": [
         "MongoDB", "MySQL", "PostgreSQL",
-        "SQLite", "Redis", "Firebase",
+        "SQLite", "Redis", "Firebase", "Oracle", "SQL Server",
+        "DynamoDB", "Elasticsearch",
     ],
     "cloud_devops": [
         "AWS", "Azure", "Google Cloud", "Docker",
         "Kubernetes", "Linux", "Git", "GitHub",
-        "CI/CD", "MLOps",
+        "CI/CD", "MLOps", "Terraform", "Jenkins", "GitLab",
+        "GitHub Actions", "Google Cloud Platform",
     ],
     "tools_analytics": [
         "Power BI", "Excel", "Tableau",
-        "Streamlit", "Selenium", "Jira",
+        "Streamlit", "Selenium", "Jira", "Jupyter", "Apache Spark",
+        "Databricks", "Postman", "Figma",
     ],
     "core_concepts": [
         "Data Structures", "Algorithms",
@@ -70,6 +76,12 @@ SKILL_ALIASES = {
     "Dot Net": "C#",
     "MS SQL": "SQL",
     "Microsoft SQL Server": "SQL",
+    "GenAI": "Generative AI",
+    "LLM": "Large Language Models",
+    "LLMs": "Large Language Models",
+    "RAG": "Retrieval-Augmented Generation",
+    "GCP": "Google Cloud Platform",
+    "GitHub Actions": "GitHub Actions",
 }
 
 
