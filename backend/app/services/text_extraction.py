@@ -83,7 +83,7 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
             detail="Unable to read the PDF. Please upload a valid PDF."
         ) from exc
 
-    text = _normalize_extracted_text("\n\n\f\n\n".join(page_text))
+    text = _normalize_extracted_text("\n\n--- PAGE BREAK ---\n\n".join(page_text))
     if not text:
         raise HTTPException(
             status_code=400,
