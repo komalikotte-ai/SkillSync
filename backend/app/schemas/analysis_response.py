@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.experience import WorkExperience
 
@@ -12,6 +12,12 @@ class ScoreBreakdown(BaseModel):
     skill_match_weight: int = Field(ge=0, le=100)
     semantic_similarity_score: float = Field(ge=0, le=100)
     skill_match_percentage: float | None = Field(default=None, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def validate_weight_total(self):
+        if self.semantic_similarity_weight + self.skill_match_weight != 100:
+            raise ValueError("score breakdown weights must add up to 100")
+        return self
 
 
 class AnalysisResponse(BaseModel):
