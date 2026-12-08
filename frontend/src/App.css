@@ -1599,3 +1599,80 @@ a {
   outline: 2px solid var(--purple-dark);
   outline-offset: 2px;
 }
+
+/* Extracted work experience results */
+.experience-panel {
+  margin-bottom: 17px;
+}
+
+.experience-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.experience-item {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fcfbff;
+}
+
+.experience-item-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.experience-item h4 {
+  margin: 0 0 5px;
+  color: var(--text-primary, #29263d);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.experience-company {
+  margin: 0;
+  color: var(--text-secondary, #77758a);
+  font-size: 13px;
+}
+
+.experience-dates {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f0edff;
+  color: #6554c7;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.experience-description {
+  margin: 13px 0 0;
+  color: #5f667a;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.experience-empty {
+  margin-top: 17px;
+}
+
+@media (max-width: 650px) {
+  .experience-item {
+    padding: 13px;
+  }
+
+  .experience-item-heading {
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .experience-dates {
+    white-space: normal;
+  }
+}
