@@ -15,6 +15,7 @@ from app.schemas.analysis_response import AnalysisResponse
 from app.services.experience_extraction import extract_work_experience
 from app.services.text_extraction import (
     extract_pdf_text,
+    extract_docx_text,
     read_job_description_file,
 )
 from app.services.matching_service import analyze_match
@@ -34,10 +35,12 @@ async def analyze_resume(
     job_description: str = Form(""),
     jd_file: UploadFile | None = File(None)
 ):
-    """Analyze a resume against a job description."""
+    """Analyze a PDF or DOCX resume against a job description."""
 
     try:
-        validated_request = AnalysisRequest(job_description=job_description)
+        validated_request = AnalysisRequest(
+            job_description=job_description
+        )
         job_description = validated_request.job_description
     except ValidationError as exc:
         raise HTTPException(
@@ -48,17 +51,14 @@ async def analyze_resume(
             )
         ) from exc
 
-    if (
-        not resume.filename
-        or not resume.filename.lower().endswith(".pdf")
-    ):
+    filename = (resume.filename or "").lower()
+    if not filename.endswith((".pdf", ".docx")):
         raise HTTPException(
             status_code=400,
-            detail="Please upload your resume as a PDF file."
+            detail="Please upload your resume as a PDF or DOCX file."
         )
 
     resume_bytes = await resume.read()
-
     if not resume_bytes:
         raise HTTPException(
             status_code=400,
@@ -74,13 +74,16 @@ async def analyze_resume(
             )
         )
 
-    if not resume_bytes.startswith(b"%PDF-"):
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded resume is not a valid PDF."
-        )
+    if filename.endswith(".pdf"):
+        if not resume_bytes.startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded resume is not a valid PDF."
+            )
+        resume_text = extract_pdf_text(resume_bytes)
+    else:
+        resume_text = extract_docx_text(resume_bytes)
 
-    resume_text = extract_pdf_text(resume_bytes)
     resume_text = resume_text[:MAX_RESUME_CHARACTERS]
 
     if jd_file is not None and jd_file.filename:
