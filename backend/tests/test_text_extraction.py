@@ -1,6 +1,7 @@
 """Tests for PDF text extraction."""
 
 import unittest
+from unittest.mock import patch
 
 import pymupdf
 from fastapi import HTTPException
@@ -62,6 +63,25 @@ class PDFTextExtractionTests(unittest.TestCase):
         result = extract_pdf_text(pdf_bytes)
 
         self.assertIn("Python and Java", result)
+
+    def test_rejects_pdf_above_configured_page_limit(self):
+        pdf_bytes = create_pdf(
+            page_texts=["First page", "Second page", "Third page"]
+        )
+        with patch("app.services.text_extraction.MAX_PDF_PAGES", 2):
+            with self.assertRaises(HTTPException) as context:
+                extract_pdf_text(pdf_bytes)
+
+        self.assertEqual(context.exception.status_code, 400)
+        self.assertIn("maximum supported page count of 2", context.exception.detail)
+
+    def test_accepts_pdf_at_configured_page_limit(self):
+        pdf_bytes = create_pdf(page_texts=["First page", "Second page"])
+        with patch("app.services.text_extraction.MAX_PDF_PAGES", 2):
+            result = extract_pdf_text(pdf_bytes)
+
+        self.assertIn("First page", result)
+        self.assertIn("Second page", result)
 
     def test_rejects_invalid_pdf_bytes(self):
         with self.assertRaises(HTTPException) as context:

@@ -57,3 +57,8 @@ ANALYSIS_CACHE_MAX_ENTRIES = max(
     1,
     int(os.getenv("SKILLSYNC_ANALYSIS_CACHE_MAX_ENTRIES", "128"))
 )
+
+MAX_PDF_PAGES = max(
+    1,
+    int(os.getenv("SKILLSYNC_MAX_PDF_PAGES", "100"))
+)
