@@ -980,7 +980,7 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                 <span>
                   {skillScore === null
                     ? "No recognized required skills were detected, or the backend did not return a skill coverage score. Check the original job description."
-                    : "Your backend may combine semantic similarity (60%) and skill coverage (40%). Check backend/main.py to confirm the configured formula."}
+                    : `This score combines semantic similarity (${result?.score_breakdown?.semantic_similarity_weight ?? 60}%) and skill coverage (${result?.score_breakdown?.skill_match_weight ?? 40}%), using the weights configured by the backend.`}
                 </span>
               </div>
             </div>
