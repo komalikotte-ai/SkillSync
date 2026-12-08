@@ -42,6 +42,12 @@ class PDFTextExtractionTests(unittest.TestCase):
             result.index("Second page content")
         )
 
+    def test_preserves_page_boundaries_between_pages(self):
+        pdf_bytes = create_pdf(page_texts=["First page", "Second page"])
+        result = extract_pdf_text(pdf_bytes)
+        self.assertIn("\\f", result)
+        self.assertLess(result.index("First page"), result.index("Second page"))
+
     def test_sorts_text_into_reading_order(self):
         pdf_bytes = create_pdf(
             positioned_text=[
