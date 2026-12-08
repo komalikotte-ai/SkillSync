@@ -1,6 +1,6 @@
 """Resume analysis API routes."""
 
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Response
 from pydantic import ValidationError
 from sentence_transformers import SentenceTransformer
 
@@ -32,6 +32,7 @@ print("SkillSync AI model loaded successfully!")
 
 @router.post("/analyze", response_model=AnalysisResponse)
 async def analyze_resume(
+    response: Response,
     resume: UploadFile = File(...),
     job_description: str = Form(""),
     jd_file: UploadFile | None = File(None)
@@ -111,6 +112,10 @@ async def analyze_resume(
 
     analysis = analyze_match(model, resume_text, job_text)
     work_experience = extract_work_experience(resume_text)
+
+    # Resume contents and derived analysis are sensitive personal data.
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Pragma"] = "no-cache"
 
     return {
         "filename": resume.filename,
