@@ -2,6 +2,7 @@
 
 import math
 import unittest
+from unittest.mock import patch
 
 from app.services.scoring import calculate_match_score
 
@@ -14,6 +15,13 @@ class MatchScoringTests(unittest.TestCase):
         self.assertEqual(result["match_score"], 68.0)
         self.assertEqual(result["semantic_similarity_weight"], 60)
         self.assertEqual(result["skill_match_weight"], 40)
+
+    def test_uses_configured_weight_and_keeps_weights_summing_to_100(self):
+        with patch("app.services.scoring.SEMANTIC_SIMILARITY_WEIGHT", 75):
+            result = calculate_match_score(80.0, 40.0)
+        self.assertEqual(result["match_score"], 70.0)
+        self.assertEqual(result["semantic_similarity_weight"], 75)
+        self.assertEqual(result["skill_match_weight"], 25)
 
     def test_uses_semantic_score_when_no_required_skills_are_detected(self):
         result = calculate_match_score(73.26, None)

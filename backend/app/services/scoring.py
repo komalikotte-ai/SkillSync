@@ -2,6 +2,8 @@
 
 import math
 
+from app.core.config import SEMANTIC_SIMILARITY_WEIGHT
+
 
 def calculate_match_score(
     semantic_similarity_score: float,
@@ -32,10 +34,10 @@ def calculate_match_score(
 
     return {
         "match_score": round(
-            0.6 * semantic_similarity_score
-            + 0.4 * skill_match_percentage,
+            (SEMANTIC_SIMILARITY_WEIGHT / 100) * semantic_similarity_score
+            + ((100 - SEMANTIC_SIMILARITY_WEIGHT) / 100) * skill_match_percentage,
             1,
         ),
-        "semantic_similarity_weight": 60,
-        "skill_match_weight": 40,
+        "semantic_similarity_weight": SEMANTIC_SIMILARITY_WEIGHT,
+        "skill_match_weight": 100 - SEMANTIC_SIMILARITY_WEIGHT,
     }
