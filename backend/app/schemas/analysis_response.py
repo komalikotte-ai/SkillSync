@@ -38,5 +38,7 @@ class AnalysisResponse(BaseModel):
     suggestions: list[str]
     work_experience: list[WorkExperience]
     resume_characters_analyzed: int
+    resume_characters_available: int
+    resume_text_truncated: bool
     job_description_characters_analyzed: int
     note: str
