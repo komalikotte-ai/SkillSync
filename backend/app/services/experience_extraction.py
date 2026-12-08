@@ -5,7 +5,8 @@ import re
 
 SECTION_HEADERS = {
     "work experience", "professional experience", "employment history",
-    "work history", "experience",
+    "work history", "experience", "employment", "career history",
+    "internships", "internship experience",
 }
 STOP_HEADERS = {
     "education", "academic background", "skills", "technical skills",

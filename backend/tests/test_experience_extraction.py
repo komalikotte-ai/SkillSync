@@ -100,6 +100,23 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         )
         self.assertEqual(len(result), 1)
 
+    def test_recognizes_career_history_heading(self):
+        result = extract_work_experience(
+            "CAREER HISTORY\nSoftware Engineer | Example Ltd\n"
+            "2023 - 2024\n• Built internal tools\nEDUCATION\nB.Tech"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Software Engineer")
+        self.assertEqual(result[0]["company_name"], "Example Ltd")
+
+    def test_recognizes_internship_experience_heading(self):
+        result = extract_work_experience(
+            "INTERNSHIP EXPERIENCE\nAI Intern | Example Labs\n"
+            "Jan 2025 - Present\n• Built a prototype"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0]["is_current"])
+
     def test_returns_empty_without_experience_section(self):
         self.assertEqual(
             extract_work_experience("EDUCATION\nB.Tech\n2022 - 2026"), []
