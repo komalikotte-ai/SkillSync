@@ -85,6 +85,23 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
     return text
 
 
+def _append_container_text(container, extracted_blocks: list[str]) -> None:
+    """Append paragraph and table text from a DOCX header or footer."""
+    for paragraph in container.paragraphs:
+        if paragraph.text.strip():
+            extracted_blocks.append(paragraph.text)
+
+    for table in container.tables:
+        for row in table.rows:
+            cell_texts = [
+                cell.text.strip()
+                for cell in row.cells
+                if cell.text.strip()
+            ]
+            if cell_texts:
+                extracted_blocks.append(" | ".join(cell_texts))
+
+
 def extract_docx_text(docx_bytes: bytes) -> str:
     """Extract paragraphs and table content from DOCX bytes."""
     try:
@@ -106,6 +123,14 @@ def extract_docx_text(docx_bytes: bytes) -> str:
                     ]
                     if cell_texts:
                         extracted_blocks.append(" | ".join(cell_texts))
+
+        # Contact details and other resume content are often placed in headers
+        # or footers instead of the main document body. Avoid re-reading
+        # inherited parts for sections linked to their predecessor.
+        for section in document.sections:
+            for part in (section.header, section.footer):
+                if not part.is_linked_to_previous:
+                    _append_container_text(part, extracted_blocks)
 
     except (
         BadZipFile,
