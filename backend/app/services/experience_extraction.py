@@ -1,4 +1,4 @@
-﻿"""Rule-based work experience extraction from resume text."""
+"""Rule-based work experience extraction from resume text."""
 
 import re
 
@@ -66,7 +66,6 @@ def _extract_experience_section(text: str) -> list[str]:
     lines = [line for line in lines if line]
 
     start = None
-
     for index, line in enumerate(lines):
         if _is_header(line, SECTION_HEADERS):
             start = index + 1
@@ -76,7 +75,6 @@ def _extract_experience_section(text: str) -> list[str]:
         return []
 
     section_lines = []
-
     for line in lines[start:]:
         if _is_header(line, STOP_HEADERS):
             break
@@ -99,13 +97,10 @@ def _split_entries(
 
     for line in lines:
         match = DATE_RANGE_PATTERN.match(line)
-
         if match:
             if active:
                 description.extend(pending)
-                entries.append(
-                    (metadata, description, current_start, current_end)
-                )
+                entries.append((metadata, description, current_start, current_end))
 
             metadata = pending
             pending = []
@@ -145,19 +140,16 @@ def _extract_title_and_company(
         return None, None
 
     first = lines[0]
-
     if " | " in first:
         title, company = first.split(" | ", 1)
         return title.strip() or None, company.strip() or None
 
     at_match = re.match(r"(.+?)\s+at\s+(.+)", first, re.IGNORECASE)
-
     if at_match:
         return at_match.group(1).strip(), at_match.group(2).strip()
 
     title = first
     company = lines[1] if len(lines) > 1 else None
-
     return title or None, company or None
 
 
@@ -172,7 +164,6 @@ def extract_work_experience(text: str) -> list[dict]:
         return []
 
     section_lines = _extract_experience_section(text)
-
     if not section_lines:
         return []
 
@@ -181,24 +172,22 @@ def extract_work_experience(text: str) -> list[dict]:
 
     for metadata, description_lines, start_date, end_date in entries:
         title, company = _extract_title_and_company(metadata)
-
         responsibilities = [
             BULLET_PATTERN.sub("", line).strip()
             for line in description_lines
             if line.strip()
         ]
         responsibilities = [item for item in responsibilities if item]
-
         is_current = end_date.lower() in {"present", "current", "now"}
 
         results.append(
             {
                 "job_title": title,
-                "company": company,
+                "company_name": company,
                 "start_date": start_date,
                 "end_date": None if is_current else end_date,
                 "is_current": is_current,
-                "responsibilities": responsibilities,
+                "description": " ".join(responsibilities) or None,
             }
         )
 
