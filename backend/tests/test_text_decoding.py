@@ -46,6 +46,13 @@ class JobDescriptionTextDecodingTests(unittest.TestCase):
         content = bytes.fromhex("0000feff") + "Data engineer".encode("utf-32-be")
         self.assertEqual(decode_job_description_text(content), "Data engineer")
 
+    def test_preserves_normal_text_whitespace_controls(self):
+        self.assertEqual(decode_job_description_text(b"Python\\tdeveloper\\r\\nAPI work"), "Python\\tdeveloper\\r\\nAPI work")
+
+    def test_rejects_binary_like_control_characters(self):
+        with self.assertRaises(HTTPException):
+            decode_job_description_text(bytes([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) * 4)
+
     def test_rejects_unsupported_binary_content(self):
         with self.assertRaises(HTTPException) as context:
             decode_job_description_text(b"\xff\xfe\x00")
