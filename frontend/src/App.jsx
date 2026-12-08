@@ -139,6 +139,7 @@ function App() {
 
   const resumeInputRef = useRef(null);
   const jdInputRef = useRef(null);
+  const requestControllerRef = useRef(null);
 
   async function analyzeResume(event) {
     event.preventDefault();
@@ -189,12 +190,15 @@ function App() {
       formData.append("jd_file", jdFile);
     }
 
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
     setLoading(true);
 
     try {
       const response = await fetch(`${API_URL}/analyze`, {
         method: "POST",
         body: formData,
+        signal: controller.signal,
       });
 
       const responseText = await response.text();
@@ -221,11 +225,16 @@ function App() {
         });
       }, 100);
     } catch (err) {
-      setError(
-        err.message ||
-          "Unable to connect to the backend. Check that FastAPI is running."
-      );
+      if (err.name === "AbortError") {
+        setError("The analysis request was cancelled.");
+      } else {
+        setError(
+          err.message ||
+            "Unable to connect to the backend. Check that FastAPI is running."
+        );
+      }
     } finally {
+      requestControllerRef.current = null;
       setLoading(false);
     }
   }
@@ -735,6 +744,16 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                   </>
                 )}
               </button>
+
+              {loading && (
+                <button
+                  className="reset-button"
+                  type="button"
+                  onClick={() => requestControllerRef.current?.abort()}
+                >
+                  Cancel request
+                </button>
+              )}
 
               <p className="privacy-note">
                 <CheckCircle2 size={14} />
