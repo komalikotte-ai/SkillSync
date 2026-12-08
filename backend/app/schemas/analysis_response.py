@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas.experience import WorkExperience
 
@@ -25,6 +25,10 @@ class AnalysisResponse(BaseModel):
     missing_skills: list[str]
     resume_skills: list[str]
     required_skills: list[str]
+    categorized_resume_skills: dict[str, list[str]] = Field(default_factory=dict)
+    categorized_required_skills: dict[str, list[str]] = Field(default_factory=dict)
+    categorized_matched_skills: dict[str, list[str]] = Field(default_factory=dict)
+    categorized_missing_skills: dict[str, list[str]] = Field(default_factory=dict)
     suggestions: list[str]
     work_experience: list[WorkExperience]
     resume_characters_analyzed: int
