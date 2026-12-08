@@ -82,6 +82,16 @@ SKILL_ALIASES = {
     "RAG": "Retrieval-Augmented Generation",
     "GCP": "Google Cloud Platform",
     "GitHub Actions": "GitHub Actions",
+    "Amazon Web Services": "AWS",
+    "K8s": "Kubernetes",
+    "Postgre SQL": "PostgreSQL",
+    "Scikit Learn": "Scikit-learn",
+    "Tensor Flow": "TensorFlow",
+    "Py Torch": "PyTorch",
+    "MS Excel": "Excel",
+    "Power-BI": "Power BI",
+    "React.js": "React",
+    "Vue JS": "Vue.js",
 }
 
 
