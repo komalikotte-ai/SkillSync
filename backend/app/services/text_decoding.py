@@ -12,7 +12,11 @@ def decode_job_description_text(file_bytes: bytes) -> str:
     else:
         encoding = "utf-8-sig"
     try:
-        return file_bytes.decode(encoding)
+        decoded = file_bytes.decode(encoding)
+        control_count = sum(1 for char in decoded if ord(char) < 32 and char not in "\\t\\n\\r\\f")
+        if decoded and control_count / len(decoded) > 0.01:
+            raise UnicodeDecodeError(encoding, file_bytes, 0, len(file_bytes), "binary-like control characters")
+        return decoded
     except UnicodeDecodeError as exc:
         # Older Windows editors commonly save text as Windows-1252 without
         # adding a byte-order mark. Preserve those Western European names.
