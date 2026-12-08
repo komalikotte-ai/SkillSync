@@ -14,7 +14,8 @@ STOP_HEADERS = {
     "education", "academic background", "skills", "technical skills",
     "projects", "personal projects", "certifications", "achievements",
     "awards", "interests", "languages", "references", "summary",
-    "professional summary",
+    "professional summary", "profile", "personal profile",
+    "career objective", "objective", "about me",
 }
 MONTH = (
     r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|"
