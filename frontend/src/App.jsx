@@ -343,6 +343,32 @@ function App() {
       </aside>
 
       <main className="main-content" id="home">
+        <details className="mobile-menu">
+  <summary>Menu</summary>
+
+  <nav aria-label="Mobile navigation">
+    <a
+      href="#analyzer"
+      onClick={(event) => {
+        event.currentTarget.closest("details").open = false;
+      }}
+    >
+      Resume Analyzer
+    </a>
+
+    {result && (
+      <a
+        href="#results"
+        onClick={(event) => {
+          event.currentTarget.closest("details").open = false;
+        }}
+      >
+        Match Results
+      </a>
+    )}
+  </nav>
+</details>
+
         <header className="topbar">
           <div>
             <div className="breadcrumb">Workspace / Resume Analyzer</div>
