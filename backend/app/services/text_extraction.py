@@ -15,6 +15,7 @@ from docx.opc.exceptions import PackageNotFoundError
 from fastapi import HTTPException, UploadFile
 
 from app.core.config import MAX_UPLOAD_BYTES
+from app.services.upload_validation import read_upload_limited
 
 
 def _normalize_extracted_text(text: str) -> str:
@@ -137,20 +138,18 @@ async def read_job_description_file(jd_file: UploadFile) -> str:
             detail="Job description must be a PDF or TXT file."
         )
 
-    file_bytes = await jd_file.read()
+    file_bytes = await read_upload_limited(
+        jd_file,
+        max_bytes=MAX_UPLOAD_BYTES,
+        error_detail=(
+            "Job description file must be smaller than "
+            f"{MAX_UPLOAD_BYTES / (1024 * 1024):g} MB."
+        ),
+    )
     if not file_bytes:
         raise HTTPException(
             status_code=400,
             detail="The job description file is empty."
-        )
-
-    if len(file_bytes) > MAX_UPLOAD_BYTES:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Job description file must be smaller than "
-                f"{MAX_UPLOAD_BYTES / (1024 * 1024):g} MB."
-            )
         )
 
     if filename.endswith(".pdf"):
