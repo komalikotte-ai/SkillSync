@@ -24,6 +24,15 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         self.assertEqual(result[0]["end_date"], "Dec 2024")
         self.assertFalse(result[0]["is_current"])
 
+    def test_recognizes_sept_abbreviation_in_date_ranges(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\nDeveloper | Example Co\nSept 2023 - Dec 2023\n"
+            "• Built internal tools"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["start_date"], "Sept 2023")
+        self.assertEqual(result[0]["end_date"], "Dec 2023")
+
     def test_detects_current_employment(self):
         result = extract_work_experience(
             "PROFESSIONAL EXPERIENCE\nDeveloper Intern | Tech Company\n"
