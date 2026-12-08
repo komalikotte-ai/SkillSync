@@ -20,6 +20,7 @@ from app.services.text_extraction import (
 )
 
 from app.services.matching_service import analyze_match
+from app.services.experience_extraction import extract_work_experience
 
 
 router = APIRouter(tags=["Resume Analysis"])
@@ -126,11 +127,14 @@ async def analyze_resume(
         job_text
     )
 
+    work_experience = extract_work_experience(resume_text)
+
     # Preserve the existing frontend response structure.
     return {
         "filename": resume.filename,
         "job_description_source": jd_source,
         **analysis,
+        "work_experience": work_experience,
         "resume_characters_analyzed": len(resume_text),
         "note": (
             "The match score combines semantic text similarity "
