@@ -10,7 +10,7 @@ from app.services.analysis_cache import (
     AnalysisCache,
     build_analysis_cache_key,
 )
-from app.services.skill_extraction import extract_skills
+from app.services.skill_extraction import extract_skills, extract_categorized_skills
 from app.services.scoring import calculate_match_score
 
 
@@ -122,6 +122,8 @@ def analyze_match(
 
     resume_skills = extract_skills(resume_text)
     required_skills = extract_skills(job_text)
+    categorized_resume_skills = extract_categorized_skills(resume_text)
+    categorized_required_skills = extract_categorized_skills(job_text)
 
     matched_skills = [
         skill for skill in required_skills
@@ -140,6 +142,15 @@ def analyze_match(
         )
     else:
         skill_match_percentage = None
+
+    categorized_matched_skills = {
+        category: [skill for skill in skills if skill in categorized_resume_skills.get(category, [])]
+        for category, skills in categorized_required_skills.items()
+    }
+    categorized_missing_skills = {
+        category: [skill for skill in skills if skill not in categorized_resume_skills.get(category, [])]
+        for category, skills in categorized_required_skills.items()
+    }
 
     score = calculate_match_score(
         semantic_score,
@@ -167,6 +178,10 @@ def analyze_match(
         "missing_skills": missing_skills,
         "resume_skills": resume_skills,
         "required_skills": required_skills,
+        "categorized_resume_skills": categorized_resume_skills,
+        "categorized_required_skills": categorized_required_skills,
+        "categorized_matched_skills": categorized_matched_skills,
+        "categorized_missing_skills": categorized_missing_skills,
         "suggestions": suggestions
     }
     analysis_cache.set(cache_key, result)

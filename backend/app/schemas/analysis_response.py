@@ -25,6 +25,10 @@ class AnalysisResponse(BaseModel):
     missing_skills: list[str]
     resume_skills: list[str]
     required_skills: list[str]
+    categorized_resume_skills: dict[str, list[str]]
+    categorized_required_skills: dict[str, list[str]]
+    categorized_matched_skills: dict[str, list[str]]
+    categorized_missing_skills: dict[str, list[str]]
     suggestions: list[str]
     work_experience: list[WorkExperience]
     resume_characters_analyzed: int
