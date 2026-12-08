@@ -64,10 +64,10 @@ class WorkExperienceExtractionTests(unittest.TestCase):
 
     def test_extracts_inline_date_range_in_role_heading(self):
         result = extract_work_experience(
-            "WORK EXPERIENCE\\n"
-            "Backend Developer | Acme Systems Jan 2024 - Present\\n"
-            "• Built REST APIs\\n"
-            "EDUCATION\\nB.Tech"
+            "WORK EXPERIENCE\n"
+            "Backend Developer | Acme Systems Jan 2024 - Present\n"
+            "• Built REST APIs\n"
+            "EDUCATION\nB.Tech"
         )
 
         self.assertEqual(len(result), 1)
@@ -80,10 +80,10 @@ class WorkExperienceExtractionTests(unittest.TestCase):
 
     def test_keeps_consecutive_inline_date_entries_separate(self):
         result = extract_work_experience(
-            "EXPERIENCE\\n"
-            "Python Developer | Company A 2022 - 2023\\n"
-            "• Built APIs\\n"
-            "Data Analyst | Company B 2024 - Present\\n"
+            "EXPERIENCE\n"
+            "Python Developer | Company A 2022 - 2023\n"
+            "• Built APIs\n"
+            "Data Analyst | Company B 2024 - Present\n"
             "• Created reports"
         )
 
