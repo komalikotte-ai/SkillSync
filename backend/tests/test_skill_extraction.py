@@ -73,6 +73,16 @@ class SkillExtractionTests(unittest.TestCase):
         self.assertIn("PostgreSQL", result["databases"])
         self.assertIn("Node.js", result["web_development"])
 
+    def test_recognizes_common_framework_and_language_spelling_variants(self):
+        result = extract_skills(
+            "Built apps with Node JS, ReactJS, C Sharp, C Plus Plus and MS SQL."
+        )
+        self.assertIn("Node.js", result)
+        self.assertIn("React", result)
+        self.assertIn("C#", result)
+        self.assertIn("C++", result)
+        self.assertIn("SQL", result)
+
     def test_alias_extraction_does_not_leak_between_calls(self):
         extract_categorized_skills("JS and ML")
         result = extract_categorized_skills("Python")

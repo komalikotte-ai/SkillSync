@@ -61,6 +61,15 @@ SKILL_ALIASES = {
     "PowerBI": "Power BI",
     "Postgres": "PostgreSQL",
     "NodeJS": "Node.js",
+    "Node JS": "Node.js",
+    "ReactJS": "React",
+    "React JS": "React",
+    "C Sharp": "C#",
+    "C-Sharp": "C#",
+    "C Plus Plus": "C++",
+    "Dot Net": "C#",
+    "MS SQL": "SQL",
+    "Microsoft SQL Server": "SQL",
 }
 
 
