@@ -62,3 +62,8 @@ MAX_PDF_PAGES = max(
     1,
     int(os.getenv("SKILLSYNC_MAX_PDF_PAGES", "100"))
 )
+
+MAX_DOCX_UNCOMPRESSED_BYTES = max(
+    1,
+    int(os.getenv("SKILLSYNC_MAX_DOCX_UNCOMPRESSED_BYTES", str(20 * 1024 * 1024)))
+)

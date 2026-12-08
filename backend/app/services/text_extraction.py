@@ -3,7 +3,7 @@
 import re
 import unicodedata
 from io import BytesIO
-from zipfile import BadZipFile
+from zipfile import BadZipFile, ZipFile
 
 import pymupdf
 from docx import Document
@@ -14,7 +14,7 @@ from docx.oxml.table import CT_Tbl
 from docx.opc.exceptions import PackageNotFoundError
 from fastapi import HTTPException, UploadFile
 
-from app.core.config import MAX_UPLOAD_BYTES, MAX_PDF_PAGES
+from app.core.config import MAX_UPLOAD_BYTES, MAX_PDF_PAGES, MAX_DOCX_UNCOMPRESSED_BYTES
 from app.services.upload_validation import read_upload_limited
 
 
@@ -114,6 +114,19 @@ def _append_container_text(container, extracted_blocks: list[str]) -> None:
 def extract_docx_text(docx_bytes: bytes) -> str:
     """Extract paragraphs and table content from DOCX bytes."""
     try:
+        with ZipFile(BytesIO(docx_bytes)) as package:
+            uncompressed_size = sum(
+                item.file_size for item in package.infolist()
+            )
+        if uncompressed_size > MAX_DOCX_UNCOMPRESSED_BYTES:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "DOCX archive expands beyond the maximum supported size "
+                    f"of {MAX_DOCX_UNCOMPRESSED_BYTES} bytes."
+                )
+            )
+
         document = Document(BytesIO(docx_bytes))
         extracted_blocks = []
 
