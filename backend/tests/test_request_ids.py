@@ -1,6 +1,5 @@
 """Tests for request ID middleware and header handling."""
 
-import re
 import unittest
 
 from fastapi.testclient import TestClient
