@@ -42,6 +42,15 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         self.assertEqual(result[0]["start_date"], "Jan. 2023")
         self.assertEqual(result[0]["end_date"], "Sept. 2023")
 
+    def test_recognizes_iso_year_month_date_ranges(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nDeveloper | Example Co\n2024-01 - 2024-06\n"
+            "• Built internal tools"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["start_date"], "2024-01")
+        self.assertEqual(result[0]["end_date"], "2024-06")
+
     def test_detects_current_employment(self):
         result = extract_work_experience(
             "PROFESSIONAL EXPERIENCE\nDeveloper Intern | Tech Company\n"
