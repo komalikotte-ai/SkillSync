@@ -95,11 +95,17 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
     return text
 
 
+def _paragraph_text(paragraph: Paragraph) -> str:
+    """Return paragraph text including visible text inside hyperlinks."""
+    return "".join(node.text or "" for node in paragraph._p.xpath(".//w:t"))
+
+
 def _append_container_text(container, extracted_blocks: list[str]) -> None:
     """Append paragraph and table text from a DOCX header or footer."""
     for paragraph in container.paragraphs:
-        if paragraph.text.strip():
-            extracted_blocks.append(paragraph.text)
+        text = _paragraph_text(paragraph)
+        if text.strip():
+            extracted_blocks.append(text)
 
     for table in container.tables:
         for row in table.rows:
@@ -134,8 +140,9 @@ def extract_docx_text(docx_bytes: bytes) -> str:
         for element in document.element.body.iterchildren():
             if isinstance(element, CT_P):
                 paragraph = Paragraph(element, document)
-                if paragraph.text.strip():
-                    extracted_blocks.append(paragraph.text)
+                paragraph_text = _paragraph_text(paragraph)
+                if paragraph_text.strip():
+                    extracted_blocks.append(paragraph_text)
             elif isinstance(element, CT_Tbl):
                 table = Table(element, document)
                 for row in table.rows:
