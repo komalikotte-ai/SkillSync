@@ -1,4 +1,4 @@
-﻿"""Resume analysis API routes."""
+"""Resume analysis API routes."""
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from pydantic import ValidationError
@@ -10,17 +10,14 @@ from app.core.config import (
     MAX_RESUME_CHARACTERS,
     MAX_JOB_DESCRIPTION_CHARACTERS,
 )
-
 from app.schemas.analysis import AnalysisRequest
 from app.schemas.analysis_response import AnalysisResponse
-
+from app.services.experience_extraction import extract_work_experience
+from app.services.matching_service import analyze_match
 from app.services.text_extraction import (
     extract_pdf_text,
     read_job_description_file,
 )
-
-from app.services.matching_service import analyze_match
-from app.services.experience_extraction import extract_work_experience
 
 
 router = APIRouter(tags=["Resume Analysis"])
@@ -126,7 +123,6 @@ async def analyze_resume(
         resume_text,
         job_text
     )
-
     work_experience = extract_work_experience(resume_text)
 
     # Preserve the existing frontend response structure.
