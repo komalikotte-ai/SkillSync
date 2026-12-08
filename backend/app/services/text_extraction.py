@@ -16,6 +16,7 @@ from fastapi import HTTPException, UploadFile
 
 from app.core.config import MAX_UPLOAD_BYTES, MAX_PDF_PAGES, MAX_DOCX_UNCOMPRESSED_BYTES
 from app.services.upload_validation import read_upload_limited
+from app.services.text_decoding import decode_job_description_text
 
 
 def _normalize_extracted_text(text: str) -> str:
@@ -206,13 +207,7 @@ async def read_job_description_file(jd_file: UploadFile) -> str:
             )
         text = extract_pdf_text(file_bytes)
     else:
-        try:
-            text = file_bytes.decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise HTTPException(
-                status_code=400,
-                detail="Could not read TXT file. Please use UTF-8 text."
-            ) from exc
+        text = decode_job_description_text(file_bytes)
 
     if not text.strip():
         raise HTTPException(
