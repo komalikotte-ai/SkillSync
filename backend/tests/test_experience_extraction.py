@@ -42,15 +42,24 @@ class WorkExperienceExtractionTests(unittest.TestCase):
             "Analyzed business data Created reports",
         )
 
-    def test_extracts_multiple_experiences(self):
+    def test_extracts_multiple_experiences_without_mixing_descriptions(self):
         result = extract_work_experience(
             "EXPERIENCE\nPython Developer | Company A\nJan 2024 - Mar 2024\n"
-            "• Developed APIs\nJava Developer | Company B\n"
-            "Apr 2024 - Present\n• Developed applications\nEDUCATION\nB.Tech"
+            "• Developed APIs\nDesigned internal workflows\n"
+            "Java Developer | Company B\nApr 2024 - Present\n"
+            "• Developed applications\nEDUCATION\nB.Tech"
         )
         self.assertEqual(len(result), 2)
         self.assertEqual(result[0]["company_name"], "Company A")
         self.assertEqual(result[1]["company_name"], "Company B")
+        self.assertEqual(
+            result[0]["description"],
+            "Developed APIs Designed internal workflows",
+        )
+        self.assertEqual(
+            result[1]["description"],
+            "Developed applications",
+        )
 
     def test_stops_at_education_section(self):
         result = extract_work_experience(

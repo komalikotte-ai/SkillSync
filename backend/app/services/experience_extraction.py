@@ -28,6 +28,10 @@ DATE_RANGE_PATTERN = re.compile(
     rf"(present|current|now|{DATE})\s*$", re.IGNORECASE,
 )
 BULLET_PATTERN = re.compile(r"^\s*(?:[-*•▪◦]|\d+[.)])\s*")
+ROLE_HEADING_PATTERN = re.compile(
+    r"^.{2,100}(?:\s+\|\s+|\s+at\s+).{2,100}$",
+    re.IGNORECASE,
+)
 
 
 def _clean_line(line: str) -> str:
@@ -59,6 +63,7 @@ def _extract_experience_section(text: str) -> list[str]:
 def _split_entries(
     lines: list[str],
 ) -> list[tuple[list[str], list[str], str, str]]:
+    """Split entries without leaking the next role heading into prior details."""
     entries = []
     metadata = []
     description = []
@@ -71,9 +76,32 @@ def _split_entries(
         match = DATE_RANGE_PATTERN.match(line)
         if match:
             if active:
-                description.extend(pending)
-                entries.append((metadata, description, current_start, current_end))
-            metadata, pending, description = pending, [], []
+                # A pending role heading belongs to the next date range, not
+                # to the description of the role currently being completed.
+                heading_index = next(
+                    (
+                        index for index, item in enumerate(pending)
+                        if ROLE_HEADING_PATTERN.match(item)
+                    ),
+                    None,
+                )
+                if heading_index is None:
+                    description.extend(pending)
+                    next_metadata = []
+                else:
+                    description.extend(pending[:heading_index])
+                    next_metadata = pending[heading_index:]
+
+                entries.append(
+                    (metadata, description, current_start, current_end)
+                )
+                metadata = next_metadata
+                pending = []
+                description = []
+            else:
+                metadata = pending
+                pending = []
+
             current_start = match.group(1).strip()
             current_end = match.group(2).strip()
             active = True
