@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pymupdf
 from fastapi import HTTPException
 
-from app.services.text_extraction import extract_pdf_text
+from app.services.text_extraction import extract_pdf_text, normalize_extracted_text
 
 
 def create_pdf(page_texts=None, positioned_text=None):
@@ -28,6 +28,12 @@ def create_pdf(page_texts=None, positioned_text=None):
 
 
 class PDFTextExtractionTests(unittest.TestCase):
+
+    def test_normalizes_pasted_job_description_text(self):
+        self.assertEqual(
+            normalize_extracted_text("  Python\u00a0developer\r\n\u200bwith APIs  "),
+            "Python developer\nwith APIs",
+        )
 
     def test_extracts_text_from_multiple_pages(self):
         pdf_bytes = create_pdf(
