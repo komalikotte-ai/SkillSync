@@ -5,7 +5,8 @@ import re
 
 SECTION_HEADERS = {
     "work experience", "professional experience", "employment history",
-    "work history", "experience",
+    "work history", "experience", "employment", "career history",
+    "internships", "internship experience",
 }
 STOP_HEADERS = {
     "education", "academic background", "skills", "technical skills",
@@ -27,9 +28,14 @@ DATE_RANGE_PATTERN = re.compile(
     rf"^\s*({DATE})\s*(?:-|–|—|to)\s*"
     rf"(present|current|now|{DATE})\s*$", re.IGNORECASE,
 )
+INLINE_DATE_RANGE_PATTERN = re.compile(
+    rf"^(?P<heading>.+?)\s+(?P<start>{DATE})\s*"
+    rf"(?:-|–|—|to)\s*(?P<end>present|current|now|{DATE})\s*$",
+    re.IGNORECASE,
+)
 BULLET_PATTERN = re.compile(r"^\s*(?:[-*•▪◦]|\d+[.)])\s*")
 ROLE_HEADING_PATTERN = re.compile(
-    r"^.{2,100}(?:\s+\|\s+|\s+at\s+).{2,100}$",
+    r"^.{2,100}(?:\s+\|\s+|\s+at\s+|\s+@\s+|\s+[–—]\s+).{2,100}$",
     re.IGNORECASE,
 )
 
@@ -73,24 +79,48 @@ def _split_entries(
     active = False
 
     for line in lines:
+        inline_match = INLINE_DATE_RANGE_PATTERN.match(line)
+        if inline_match and not ROLE_HEADING_PATTERN.match(
+            inline_match.group("heading").strip()
+        ):
+            inline_match = None
+
         match = DATE_RANGE_PATTERN.match(line)
-        if match:
+
+        if inline_match:
+            start_date = inline_match.group("start").strip()
+            end_date = inline_match.group("end").strip()
+            inline_heading = inline_match.group("heading").strip()
+        elif match:
+            start_date = match.group(1).strip()
+            end_date = match.group(2).strip()
+            inline_heading = None
+        else:
+            start_date = None
+            end_date = None
+            inline_heading = None
+
+        if start_date is not None:
             if active:
-                # A pending role heading belongs to the next date range, not
-                # to the description of the role currently being completed.
-                heading_index = next(
-                    (
-                        index for index, item in enumerate(pending)
-                        if ROLE_HEADING_PATTERN.match(item)
-                    ),
-                    None,
-                )
-                if heading_index is None:
+                if inline_heading:
                     description.extend(pending)
-                    next_metadata = []
+                    next_metadata = [inline_heading]
                 else:
-                    description.extend(pending[:heading_index])
-                    next_metadata = pending[heading_index:]
+                    # A pending role heading belongs to the next date range,
+                    # not to the description of the role being completed.
+                    heading_index = next(
+                        (
+                            index for index, item in enumerate(pending)
+                            if ROLE_HEADING_PATTERN.match(item)
+                        ),
+                        None,
+                    )
+                    if heading_index is None:
+                        description.extend(pending)
+                        next_metadata = []
+                    else:
+                        description.extend(pending[:heading_index])
+                        next_metadata = pending[heading_index:]
 
                 entries.append(
                     (metadata, description, current_start, current_end)
@@ -101,9 +131,11 @@ def _split_entries(
             else:
                 metadata = pending
                 pending = []
+                if inline_heading:
+                    metadata.append(inline_heading)
 
-            current_start = match.group(1).strip()
-            current_end = match.group(2).strip()
+            current_start = start_date
+            current_end = end_date
             active = True
         elif not active:
             pending.append(line)
@@ -133,9 +165,12 @@ def _extract_title_and_company(
     if " | " in first:
         title, company = first.split(" | ", 1)
         return title.strip() or None, company.strip() or None
-    at_match = re.match(r"(.+?)\s+at\s+(.+)", first, re.IGNORECASE)
+    at_match = re.match(r"(.+?)\s+(?:at|@)\s+(.+)", first, re.IGNORECASE)
     if at_match:
         return at_match.group(1).strip(), at_match.group(2).strip()
+    dash_match = re.match(r"(.+?)\s+[–—]\s+(.+)", first)
+    if dash_match:
+        return dash_match.group(1).strip(), dash_match.group(2).strip()
     return first or None, lines[1] if len(lines) > 1 else None
 
 

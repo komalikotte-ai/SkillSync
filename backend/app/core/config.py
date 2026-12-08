@@ -15,6 +15,14 @@ APP_DESCRIPTION = os.getenv(
 
 APP_VERSION = os.getenv("SKILLSYNC_APP_VERSION", "2.0.0")
 
+SEMANTIC_SIMILARITY_WEIGHT = int(
+    os.getenv("SKILLSYNC_SEMANTIC_SIMILARITY_WEIGHT", "60")
+)
+if not 0 <= SEMANTIC_SIMILARITY_WEIGHT <= 100:
+    raise ValueError(
+        "SKILLSYNC_SEMANTIC_SIMILARITY_WEIGHT must be between 0 and 100"
+    )
+
 MODEL_NAME = os.getenv(
     "SKILLSYNC_MODEL_NAME",
     "all-MiniLM-L6-v2"
@@ -56,4 +64,14 @@ ANALYSIS_CACHE_TTL_SECONDS = max(
 ANALYSIS_CACHE_MAX_ENTRIES = max(
     1,
     int(os.getenv("SKILLSYNC_ANALYSIS_CACHE_MAX_ENTRIES", "128"))
+)
+
+MAX_PDF_PAGES = max(
+    1,
+    int(os.getenv("SKILLSYNC_MAX_PDF_PAGES", "100"))
+)
+
+MAX_DOCX_UNCOMPRESSED_BYTES = max(
+    1,
+    int(os.getenv("SKILLSYNC_MAX_DOCX_UNCOMPRESSED_BYTES", str(20 * 1024 * 1024)))
 )

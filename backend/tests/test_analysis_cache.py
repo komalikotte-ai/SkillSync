@@ -37,6 +37,22 @@ class AnalysisCacheTests(unittest.TestCase):
         self.assertEqual(cache.get("first"), 1)
         self.assertEqual(cache.get("third"), 3)
 
+    def test_tracks_hits_misses_and_evictions(self):
+        cache = AnalysisCache(ttl_seconds=30, max_entries=1)
+        self.assertIsNone(cache.get("missing"))
+        cache.set("first", {"score": 80})
+        self.assertEqual(cache.get("first"), {"score": 80})
+        cache.set("second", {"score": 90})
+        self.assertEqual(cache.stats, {"hits": 1, "misses": 1, "evictions": 1, "entries": 1})
+
+    def test_clear_removes_entries_without_resetting_activity_counters(self):
+        cache = AnalysisCache(ttl_seconds=30, max_entries=2)
+        cache.set("first", 1)
+        cache.get("first")
+        cache.clear()
+        self.assertEqual(cache.stats["entries"], 0)
+        self.assertEqual(cache.stats["hits"], 1)
+
     def test_zero_ttl_disables_cache(self):
         cache = AnalysisCache(ttl_seconds=0, max_entries=2)
         cache.set("resume-a", {"score": 90})

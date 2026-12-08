@@ -61,12 +61,80 @@ class WorkExperienceExtractionTests(unittest.TestCase):
             "Developed applications",
         )
 
+
+    def test_extracts_inline_date_range_in_role_heading(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\n"
+            "Backend Developer | Acme Systems Jan 2024 - Present\n"
+            "• Built REST APIs\n"
+            "EDUCATION\nB.Tech"
+        )
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Backend Developer")
+        self.assertEqual(result[0]["company_name"], "Acme Systems")
+        self.assertEqual(result[0]["start_date"], "Jan 2024")
+        self.assertIsNone(result[0]["end_date"])
+        self.assertTrue(result[0]["is_current"])
+        self.assertEqual(result[0]["description"], "Built REST APIs")
+
+    def test_keeps_consecutive_inline_date_entries_separate(self):
+        result = extract_work_experience(
+            "EXPERIENCE\n"
+            "Python Developer | Company A 2022 - 2023\n"
+            "• Built APIs\n"
+            "Data Analyst | Company B 2024 - Present\n"
+            "• Created reports"
+        )
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["company_name"], "Company A")
+        self.assertEqual(result[0]["description"], "Built APIs")
+        self.assertEqual(result[1]["company_name"], "Company B")
+        self.assertEqual(result[1]["description"], "Created reports")
+
+    def test_extracts_role_and_company_separated_by_at_symbol(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\nBackend Engineer @ Acme Labs 2023 - Present\n"
+            "• Designed APIs"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Backend Engineer")
+        self.assertEqual(result[0]["company_name"], "Acme Labs")
+        self.assertTrue(result[0]["is_current"])
+
+    def test_extracts_role_and_company_separated_by_em_dash(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nData Analyst — Northwind 2022 - 2024\n"
+            "• Built dashboards"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Data Analyst")
+        self.assertEqual(result[0]["company_name"], "Northwind")
+
     def test_stops_at_education_section(self):
         result = extract_work_experience(
             "EXPERIENCE\nDeveloper | Company A\n2024 - 2025\n"
             "• Built applications\nEDUCATION\nStudent\n2020 - 2024"
         )
         self.assertEqual(len(result), 1)
+
+    def test_recognizes_career_history_heading(self):
+        result = extract_work_experience(
+            "CAREER HISTORY\nSoftware Engineer | Example Ltd\n"
+            "2023 - 2024\n• Built internal tools\nEDUCATION\nB.Tech"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Software Engineer")
+        self.assertEqual(result[0]["company_name"], "Example Ltd")
+
+    def test_recognizes_internship_experience_heading(self):
+        result = extract_work_experience(
+            "INTERNSHIP EXPERIENCE\nAI Intern | Example Labs\n"
+            "Jan 2025 - Present\n• Built a prototype"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0]["is_current"])
 
     def test_returns_empty_without_experience_section(self):
         self.assertEqual(

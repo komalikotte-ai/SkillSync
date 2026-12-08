@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000";
+import { API_URL } from "./config/api";
 
 function getLearningRoadmap(missingSkills = []) {
   const skills = [...new Set(missingSkills)].slice(0, 6);
@@ -132,7 +132,7 @@ function App() {
     setResult(null);
 
     if (!resume) {
-      setError("Please upload your resume PDF.");
+      setError("Please upload your resume PDF or DOCX file.");
       return;
     }
 
@@ -237,10 +237,10 @@ function App() {
     if (!file) return;
 
     if (type === "resume") {
-      if (!file.name.toLowerCase().endsWith(".pdf")) {
+      if (!file.name.toLowerCase().endsWith(".pdf") && !file.name.toLowerCase().endsWith(".docx")) {
         setResume(null);
-       input.value = "";
-        setError("Please choose a resume in PDF format.");
+        input.value = "";
+        setError("Please choose a resume in PDF or DOCX format.");
         return;
       }
 
@@ -524,7 +524,7 @@ function App() {
                     id="resume-upload"
                     type="file"
                     hidden
-                    accept=".pdf,application/pdf"
+                    accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     onChange={(event) => selectFile(event, "resume")}
                   />
 
@@ -1035,6 +1035,35 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                 </div>
               </div>
             </div>
+
+            <section className="panel category-insights-panel" aria-labelledby="category-insights-heading">
+              <div className="skills-title purple-text">
+                <BrainCircuit size={21} />
+                <h3 id="category-insights-heading">Skill insights by category</h3>
+              </div>
+              <p className="skills-description">
+                Review recognized skills grouped by their technical area. Categories only include skills detected in the uploaded documents.
+              </p>
+              {Object.entries(result.categorized_matched_skills || {}).some(([, items]) => items.length) ||
+              Object.entries(result.categorized_missing_skills || {}).some(([, items]) => items.length) ? (
+                <div className="category-insights-list">
+                  {Object.keys({ ...(result.categorized_matched_skills || {}), ...(result.categorized_missing_skills || {}) }).map((category) => {
+                    const matched = result.categorized_matched_skills?.[category] || [];
+                    const missing = result.categorized_missing_skills?.[category] || [];
+                    if (!matched.length && !missing.length) return null;
+                    return (
+                      <article className="category-insight" key={category}>
+                        <h4>{category.replaceAll("_", " ")}</h4>
+                        {matched.length > 0 && <p><strong>Matched:</strong> {matched.join(", ")}</p>}
+                        {missing.length > 0 && <p><strong>Missing:</strong> {missing.join(", ")}</p>}
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="empty-state">No categorized skill details were returned for this analysis.</p>
+              )}
+            </section>
 
             {/* OPTION 2: PERSONALIZED LEARNING ROADMAP */}
             <div className="panel roadmap-panel">

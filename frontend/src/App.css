@@ -1676,3 +1676,45 @@ a {
     white-space: normal;
   }
 }
+
+
+/* Categorized skill insights */
+.category-insights-panel {
+  margin: 17px 0;
+}
+
+.category-insights-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.category-insight {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fcfbff;
+}
+
+.category-insight h4 {
+  margin: 0 0 9px;
+  color: var(--text-primary, #29263d);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.category-insight p {
+  margin: 6px 0 0;
+  color: var(--text-secondary, #77758a);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .category-insights-list {
+    grid-template-columns: 1fr;
+  }
+}

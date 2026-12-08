@@ -19,6 +19,7 @@ from app.services.text_extraction import (
     read_job_description_file,
 )
 from app.services.matching_service import analyze_match
+from app.services.upload_validation import read_upload_limited
 
 
 router = APIRouter(tags=["Resume Analysis"])
@@ -58,20 +59,18 @@ async def analyze_resume(
             detail="Please upload your resume as a PDF or DOCX file."
         )
 
-    resume_bytes = await resume.read()
+    resume_bytes = await read_upload_limited(
+        resume,
+        max_bytes=MAX_UPLOAD_BYTES,
+        error_detail=(
+            "Resume must be smaller than "
+            f"{MAX_UPLOAD_BYTES / (1024 * 1024):g} MB."
+        ),
+    )
     if not resume_bytes:
         raise HTTPException(
             status_code=400,
             detail="The resume file is empty."
-        )
-
-    if len(resume_bytes) > MAX_UPLOAD_BYTES:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Resume must be smaller than "
-                f"{MAX_UPLOAD_BYTES / (1024 * 1024):g} MB."
-            )
         )
 
     if filename.endswith(".pdf"):

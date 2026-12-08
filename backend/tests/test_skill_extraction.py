@@ -73,6 +73,31 @@ class SkillExtractionTests(unittest.TestCase):
         self.assertIn("PostgreSQL", result["databases"])
         self.assertIn("Node.js", result["web_development"])
 
+    def test_recognizes_common_framework_and_language_spelling_variants(self):
+        result = extract_skills(
+            "Built apps with Node JS, ReactJS, C Sharp, C Plus Plus and MS SQL."
+        )
+        self.assertIn("Node.js", result)
+        self.assertIn("React", result)
+        self.assertIn("C#", result)
+        self.assertIn("C++", result)
+        self.assertIn("SQL", result)
+
+    def test_recognizes_additional_current_technology_skills(self):
+        result = extract_categorized_skills(
+            "Next.js, Spring Boot, Generative AI, RAG, DynamoDB, "
+            "Terraform, GitHub Actions, Jupyter and Databricks"
+        )
+        self.assertIn("Next.js", result["web_development"])
+        self.assertIn("Spring Boot", result["web_development"])
+        self.assertIn("Generative AI", result["data_science_ai"])
+        self.assertIn("Retrieval-Augmented Generation", result["data_science_ai"])
+        self.assertIn("DynamoDB", result["databases"])
+        self.assertIn("Terraform", result["cloud_devops"])
+        self.assertIn("GitHub Actions", result["cloud_devops"])
+        self.assertIn("Jupyter", result["tools_analytics"])
+        self.assertIn("Databricks", result["tools_analytics"])
+
     def test_alias_extraction_does_not_leak_between_calls(self):
         extract_categorized_skills("JS and ML")
         result = extract_categorized_skills("Python")

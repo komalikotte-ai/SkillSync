@@ -1,4 +1,4 @@
-﻿"""AI resume and job-description matching service."""
+"""AI resume and job-description matching service."""
 
 from fastapi import HTTPException
 
@@ -10,7 +10,8 @@ from app.services.analysis_cache import (
     AnalysisCache,
     build_analysis_cache_key,
 )
-from app.services.skill_extraction import extract_skills
+from app.services.skill_extraction import extract_skills, extract_categorized_skills
+from app.services.scoring import calculate_match_score
 
 
 analysis_cache = AnalysisCache(
@@ -46,7 +47,8 @@ def generate_suggestions(
     resume_text: str,
     resume_skills: list[str],
     required_skills: list[str],
-    missing_skills: list[str]
+    missing_skills: list[str],
+    categorized_missing_skills: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Generate actionable resume improvement suggestions."""
     suggestions = []
@@ -58,6 +60,16 @@ def generate_suggestions(
             + ". Learn the relevant skills and, where you have "
               "genuine experience, highlight them with projects "
               "or practical examples."
+        )
+
+    category_gaps = [
+        f"{category.replace('_', ' ').title()}: {', '.join(skills[:4])}"
+        for category, skills in (categorized_missing_skills or {}).items()
+        if skills
+    ]
+    if category_gaps:
+        suggestions.append(
+            "Prioritize these skill groups: " + "; ".join(category_gaps[:3]) + "."
         )
 
     if not resume_skills:
@@ -121,6 +133,8 @@ def analyze_match(
 
     resume_skills = extract_skills(resume_text)
     required_skills = extract_skills(job_text)
+    categorized_resume_skills = extract_categorized_skills(resume_text)
+    categorized_required_skills = extract_categorized_skills(job_text)
 
     matched_skills = [
         skill for skill in required_skills
@@ -137,34 +151,38 @@ def analyze_match(
             len(matched_skills) / len(required_skills) * 100,
             1
         )
-
-        match_score = round(
-            0.6 * semantic_score + 0.4 * skill_match_percentage,
-            1
-        )
-
-        semantic_weight = 60
-        skill_weight = 40
     else:
         skill_match_percentage = None
-        match_score = semantic_score
-        semantic_weight = 100
-        skill_weight = 0
+
+    categorized_matched_skills = {
+        category: [skill for skill in skills if skill in categorized_resume_skills.get(category, [])]
+        for category, skills in categorized_required_skills.items()
+    }
+    categorized_missing_skills = {
+        category: [skill for skill in skills if skill not in categorized_resume_skills.get(category, [])]
+        for category, skills in categorized_required_skills.items()
+    }
+
+    score = calculate_match_score(
+        semantic_score,
+        skill_match_percentage,
+    )
 
     suggestions = generate_suggestions(
         resume_text,
         resume_skills,
         required_skills,
-        missing_skills
+        missing_skills,
+        categorized_missing_skills,
     )
 
     result = {
-        "match_score": match_score,
+        "match_score": score["match_score"],
         "semantic_similarity_score": semantic_score,
         "skill_match_percentage": skill_match_percentage,
         "score_breakdown": {
-            "semantic_similarity_weight": semantic_weight,
-            "skill_match_weight": skill_weight,
+            "semantic_similarity_weight": score["semantic_similarity_weight"],
+            "skill_match_weight": score["skill_match_weight"],
             "semantic_similarity_score": semantic_score,
             "skill_match_percentage": skill_match_percentage
         },
@@ -172,6 +190,10 @@ def analyze_match(
         "missing_skills": missing_skills,
         "resume_skills": resume_skills,
         "required_skills": required_skills,
+        "categorized_resume_skills": categorized_resume_skills,
+        "categorized_required_skills": categorized_required_skills,
+        "categorized_matched_skills": categorized_matched_skills,
+        "categorized_missing_skills": categorized_missing_skills,
         "suggestions": suggestions
     }
     analysis_cache.set(cache_key, result)
