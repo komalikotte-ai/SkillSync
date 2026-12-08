@@ -421,40 +421,51 @@ function App() {
           </div>
         </section>
 
-        <section className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-icon purple">
-              <FileText size={20} />
-            </div>
-            <div>
-              <p className="stat-label">Resume format</p>
-              <h3>PDF</h3>
-              <span>Up to 5 MB</span>
-            </div>
-          </div>
+        <section className="stats-grid" aria-labelledby="feature-showcase-title">
+  <h2 id="feature-showcase-title" className="showcase-title">
+    How SkillSync helps you
+  </h2>
 
-          <div className="stat-card">
-            <div className="stat-icon blue">
-              <BrainCircuit size={20} />
-            </div>
-            <div>
-              <p className="stat-label">Matching engine</p>
-              <h3>Semantic AI</h3>
-              <span>Text similarity analysis</span>
-            </div>
-          </div>
+  <div className="stat-card">
+    <div className="stat-icon purple">
+      <FileText size={20} aria-hidden="true" />
+    </div>
+    <div>
+      <p className="stat-label">Resume comparison</p>
+      <h3>Compare a role</h3>
+      <span>
+        Upload your PDF resume and add the job description you want to target.
+      </span>
+    </div>
+  </div>
 
-          <div className="stat-card">
-            <div className="stat-icon green">
-              <BriefcaseBusiness size={20} />
-            </div>
-            <div>
-              <p className="stat-label">Analysis includes</p>
-              <h3>Skill gaps</h3>
-              <span>Matched and missing skills</span>
-            </div>
-          </div>
-        </section>
+  <div className="stat-card">
+    <div className="stat-icon blue">
+      <BrainCircuit size={20} aria-hidden="true" />
+    </div>
+    <div>
+      <p className="stat-label">Skill gap analysis</p>
+      <h3>Explore your skills</h3>
+      <span>
+        See which required skills appear in your resume and which ones may
+        need attention.
+      </span>
+    </div>
+  </div>
+
+  <div className="stat-card">
+    <div className="stat-icon green">
+      <BriefcaseBusiness size={20} aria-hidden="true" />
+    </div>
+    <div>
+      <p className="stat-label">Learning roadmap</p>
+      <h3>Plan your next steps</h3>
+      <span>
+        Use your skill gaps to choose what to learn and practise next.
+      </span>
+    </div>
+  </div>
+</section>
 
         <section className="analyzer-layout" id="analyzer">
           <div className="panel input-panel">
