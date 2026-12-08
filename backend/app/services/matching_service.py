@@ -47,7 +47,8 @@ def generate_suggestions(
     resume_text: str,
     resume_skills: list[str],
     required_skills: list[str],
-    missing_skills: list[str]
+    missing_skills: list[str],
+    categorized_missing_skills: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Generate actionable resume improvement suggestions."""
     suggestions = []
@@ -59,6 +60,16 @@ def generate_suggestions(
             + ". Learn the relevant skills and, where you have "
               "genuine experience, highlight them with projects "
               "or practical examples."
+        )
+
+    category_gaps = [
+        f"{category.replace('_', ' ').title()}: {', '.join(skills[:4])}"
+        for category, skills in (categorized_missing_skills or {}).items()
+        if skills
+    ]
+    if category_gaps:
+        suggestions.append(
+            "Prioritize these skill groups: " + "; ".join(category_gaps[:3]) + "."
         )
 
     if not resume_skills:
@@ -161,7 +172,8 @@ def analyze_match(
         resume_text,
         resume_skills,
         required_skills,
-        missing_skills
+        missing_skills,
+        categorized_missing_skills,
     )
 
     result = {
