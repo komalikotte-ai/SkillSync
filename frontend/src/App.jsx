@@ -822,6 +822,11 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                 <p>
                   Results for <strong>{result.filename || resume?.name}</strong>
                 </p>
+                {result.resume_text_truncated && (
+                  <p className="analysis-metadata" role="status">
+                    Only the first {Number(result.resume_characters_analyzed).toLocaleString()} of {Number(result.resume_characters_available).toLocaleString()} extracted resume characters were analyzed. Consider shortening the resume for a complete comparison.
+                  </p>
+                )}
                 {(result.resume_characters_analyzed != null ||
                   result.job_description_characters_analyzed != null) && (
                   <p className="analysis-metadata">
