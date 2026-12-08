@@ -1,4 +1,4 @@
-﻿"""System API routes."""
+"""System API routes."""
 
 from fastapi import APIRouter
 
@@ -15,7 +15,7 @@ def home():
         "status": "running",
         "version": APP_VERSION,
         "features": [
-            "Resume PDF upload",
+            "Resume PDF and DOCX upload",
             "Job description PDF upload",
             "Job description TXT upload",
             "Job description text entry",

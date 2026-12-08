@@ -1,4 +1,5 @@
-﻿"""Resume analysis API routes."""
+﻿
+"""Resume analysis API routes."""
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from pydantic import ValidationError
@@ -16,6 +17,7 @@ from app.schemas.analysis_response import AnalysisResponse
 
 from app.services.text_extraction import (
     extract_pdf_text,
+    extract_docx_text,
     read_job_description_file,
 )
 
@@ -36,9 +38,8 @@ async def analyze_resume(
     job_description: str = Form(""),
     jd_file: UploadFile | None = File(None)
 ):
-    """Analyze a resume against a job description."""
+    """Analyze a PDF or DOCX resume against a job description."""
 
-    # Validate the text-based job description.
     try:
         validated_request = AnalysisRequest(
             job_description=job_description
@@ -54,17 +55,15 @@ async def analyze_resume(
             )
         ) from exc
 
-    # Validate resume filename.
-    if (
-        not resume.filename
-        or not resume.filename.lower().endswith(".pdf")
-    ):
+    # Validate resume filename and format.
+    filename = (resume.filename or "").lower()
+
+    if not filename.endswith((".pdf", ".docx")):
         raise HTTPException(
             status_code=400,
-            detail="Please upload your resume as a PDF file."
+            detail="Please upload your resume as a PDF or DOCX file."
         )
 
-    # Read resume.
     resume_bytes = await resume.read()
 
     if not resume_bytes:
@@ -82,14 +81,19 @@ async def analyze_resume(
             )
         )
 
-    if not resume_bytes.startswith(b"%PDF-"):
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded resume is not a valid PDF."
-        )
+    # Validate and extract according to the file extension.
+    if filename.endswith(".pdf"):
+        if not resume_bytes.startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded resume is not a valid PDF."
+            )
 
-    # Extract resume text.
-    resume_text = extract_pdf_text(resume_bytes)
+        resume_text = extract_pdf_text(resume_bytes)
+
+    else:
+        resume_text = extract_docx_text(resume_bytes)
+
     resume_text = resume_text[:MAX_RESUME_CHARACTERS]
 
     # Read job description from file or text.
@@ -119,14 +123,12 @@ async def analyze_resume(
             )
         )
 
-    # Delegate AI matching to the matching service.
     analysis = analyze_match(
         model,
         resume_text,
         job_text
     )
 
-    # Preserve the existing frontend response structure.
     return {
         "filename": resume.filename,
         "job_description_source": jd_source,

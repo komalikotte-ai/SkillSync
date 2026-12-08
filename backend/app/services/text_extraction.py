@@ -1,16 +1,24 @@
-"""PDF and job-description text extraction services."""
+"""PDF, DOCX and job-description text extraction services."""
 
 import re
 import unicodedata
+from io import BytesIO
+from zipfile import BadZipFile
 
 import pymupdf
+from docx import Document
+from docx.table import Table
+from docx.text.paragraph import Paragraph
+from docx.oxml.text.paragraph import CT_P
+from docx.oxml.table import CT_Tbl
+from docx.opc.exceptions import PackageNotFoundError
 from fastapi import HTTPException, UploadFile
 
 from app.core.config import MAX_UPLOAD_BYTES
 
 
 def _normalize_extracted_text(text: str) -> str:
-    """Clean common whitespace and Unicode artifacts in extracted PDF text."""
+    """Normalize whitespace and common Unicode artifacts."""
     text = unicodedata.normalize("NFKC", text)
 
     text = (
@@ -28,7 +36,6 @@ def _normalize_extracted_text(text: str) -> str:
         line = re.sub(r" +", " ", line).strip()
         normalized_lines.append(line)
 
-    # Keep paragraph separation, but remove excessive blank lines.
     text = "\n".join(normalized_lines)
     text = re.sub(r"\n{3,}", "\n\n", text)
 
@@ -42,10 +49,7 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
             if document.needs_pass:
                 raise HTTPException(
                     status_code=400,
-                    detail=(
-                        "This PDF is password-protected. "
-                        "Please upload an unlocked PDF."
-                    )
+                    detail="This PDF is password-protected. Please upload an unlocked PDF."
                 )
 
             if document.page_count == 0:
@@ -57,8 +61,6 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
             page_text = []
 
             for page in document:
-                # Sorting improves reading order when PDF text objects
-                # were stored in a different order from their page layout.
                 extracted = page.get_text("text", sort=True)
 
                 if extracted.strip():
@@ -86,6 +88,56 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
                 "No selectable text was found in the PDF. "
                 "Scanned PDFs may require OCR."
             )
+        )
+
+    return text
+
+
+def extract_docx_text(docx_bytes: bytes) -> str:
+    """Extract paragraphs and table content from DOCX bytes."""
+    try:
+        document = Document(BytesIO(docx_bytes))
+        extracted_blocks = []
+
+        # Preserve the order of paragraphs and tables in the document body.
+        for element in document.element.body.iterchildren():
+            if isinstance(element, CT_P):
+                paragraph = Paragraph(element, document)
+
+                if paragraph.text.strip():
+                    extracted_blocks.append(paragraph.text)
+
+            elif isinstance(element, CT_Tbl):
+                table = Table(element, document)
+
+                for row in table.rows:
+                    cell_texts = [
+                        cell.text.strip()
+                        for cell in row.cells
+                        if cell.text.strip()
+                    ]
+
+                    if cell_texts:
+                        extracted_blocks.append(" | ".join(cell_texts))
+
+    except (
+        BadZipFile,
+        PackageNotFoundError,
+        KeyError,
+        ValueError,
+        OSError,
+    ) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to read the DOCX. Please upload a valid DOCX file."
+        ) from exc
+
+    text = _normalize_extracted_text("\n\n".join(extracted_blocks))
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="No readable text was found in the DOCX file."
         )
 
     return text
