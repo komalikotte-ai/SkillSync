@@ -246,7 +246,7 @@ function App() {
 
       if (file.size > 5 * 1024 * 1024) {
         setResume(null);
-        event.target.value = "";
+        input.value = "";
         setError("Your resume must be 5 MB or smaller.");
         return;
       }
@@ -257,14 +257,14 @@ function App() {
 
       if (!name.endsWith(".pdf") && !name.endsWith(".txt")) {
         setJdFile(null);
-        event.target.value = "";
+        input.value = "";
         setError("Please choose a PDF or TXT job description.");
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
         setJdFile(null);
-        event.target.value = "";
+        input.value = "";
         setError("The job description file must be 5 MB or smaller.");
         return;
       }
