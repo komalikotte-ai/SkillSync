@@ -126,6 +126,11 @@ def analyze_match(
     Completed results are cached in memory using a digest of the exact input
     text and model identity. The cache is bounded and expires automatically.
     """
+    if not isinstance(resume_text, str) or not resume_text.strip():
+        raise HTTPException(status_code=400, detail="Resume text must not be empty.")
+    if not isinstance(job_text, str) or not job_text.strip():
+        raise HTTPException(status_code=400, detail="Job description text must not be empty.")
+
     cache_key = build_analysis_cache_key(model, resume_text, job_text)
     cached_result = analysis_cache.get(cache_key)
     if cached_result is not None:
