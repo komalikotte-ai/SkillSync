@@ -79,6 +79,11 @@ def _split_entries(
 
     for line in lines:
         inline_match = INLINE_DATE_RANGE_PATTERN.match(line)
+        if inline_match and not ROLE_HEADING_PATTERN.match(
+            inline_match.group("heading").strip()
+        ):
+            inline_match = None
+
         match = DATE_RANGE_PATTERN.match(line)
 
         if inline_match:
