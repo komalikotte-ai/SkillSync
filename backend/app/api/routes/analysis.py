@@ -1,4 +1,4 @@
-﻿"""Resume analysis API routes."""
+"""Resume analysis API routes."""
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from pydantic import ValidationError
@@ -10,15 +10,13 @@ from app.core.config import (
     MAX_RESUME_CHARACTERS,
     MAX_JOB_DESCRIPTION_CHARACTERS,
 )
-
 from app.schemas.analysis import AnalysisRequest
 from app.schemas.analysis_response import AnalysisResponse
-
+from app.services.experience_extraction import extract_work_experience
 from app.services.text_extraction import (
     extract_pdf_text,
     read_job_description_file,
 )
-
 from app.services.matching_service import analyze_match
 
 
@@ -38,13 +36,9 @@ async def analyze_resume(
 ):
     """Analyze a resume against a job description."""
 
-    # Validate the text-based job description.
     try:
-        validated_request = AnalysisRequest(
-            job_description=job_description
-        )
+        validated_request = AnalysisRequest(job_description=job_description)
         job_description = validated_request.job_description
-
     except ValidationError as exc:
         raise HTTPException(
             status_code=422,
@@ -54,7 +48,6 @@ async def analyze_resume(
             )
         ) from exc
 
-    # Validate resume filename.
     if (
         not resume.filename
         or not resume.filename.lower().endswith(".pdf")
@@ -64,7 +57,6 @@ async def analyze_resume(
             detail="Please upload your resume as a PDF file."
         )
 
-    # Read resume.
     resume_bytes = await resume.read()
 
     if not resume_bytes:
@@ -88,19 +80,15 @@ async def analyze_resume(
             detail="The uploaded resume is not a valid PDF."
         )
 
-    # Extract resume text.
     resume_text = extract_pdf_text(resume_bytes)
     resume_text = resume_text[:MAX_RESUME_CHARACTERS]
 
-    # Read job description from file or text.
     if jd_file is not None and jd_file.filename:
         job_text = await read_job_description_file(jd_file)
         jd_source = "file"
-
     elif job_description.strip():
         job_text = job_description.strip()
         jd_source = "text"
-
     else:
         raise HTTPException(
             status_code=400,
@@ -119,18 +107,14 @@ async def analyze_resume(
             )
         )
 
-    # Delegate AI matching to the matching service.
-    analysis = analyze_match(
-        model,
-        resume_text,
-        job_text
-    )
+    analysis = analyze_match(model, resume_text, job_text)
+    work_experience = extract_work_experience(resume_text)
 
-    # Preserve the existing frontend response structure.
     return {
         "filename": resume.filename,
         "job_description_source": jd_source,
         **analysis,
+        "work_experience": work_experience,
         "resume_characters_analyzed": len(resume_text),
         "note": (
             "The match score combines semantic text similarity "
