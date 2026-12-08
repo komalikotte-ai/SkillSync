@@ -132,7 +132,7 @@ function App() {
     setResult(null);
 
     if (!resume) {
-      setError("Please upload your resume PDF.");
+      setError("Please upload your resume PDF or DOCX file.");
       return;
     }
 
@@ -237,10 +237,10 @@ function App() {
     if (!file) return;
 
     if (type === "resume") {
-      if (!file.name.toLowerCase().endsWith(".pdf")) {
+      if (!file.name.toLowerCase().endsWith(".pdf") && !file.name.toLowerCase().endsWith(".docx")) {
         setResume(null);
-       input.value = "";
-        setError("Please choose a resume in PDF format.");
+        input.value = "";
+        setError("Please choose a resume in PDF or DOCX format.");
         return;
       }
 
@@ -524,7 +524,7 @@ function App() {
                     id="resume-upload"
                     type="file"
                     hidden
-                    accept=".pdf,application/pdf"
+                    accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     onChange={(event) => selectFile(event, "resume")}
                   />
 
