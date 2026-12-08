@@ -123,6 +123,7 @@ async def analyze_resume(
         **analysis,
         "work_experience": work_experience,
         "resume_characters_analyzed": len(resume_text),
+        "job_description_characters_analyzed": len(job_text),
         "note": (
             "The match score combines semantic text similarity "
             "and detected skill coverage when skills are found. "
