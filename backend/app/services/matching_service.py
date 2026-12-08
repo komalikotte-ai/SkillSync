@@ -32,7 +32,11 @@ def calculate_semantic_similarity(
             normalize_embeddings=True
         )
 
+        if len(embeddings) != 2:
+            raise ValueError("embedding model must return two vectors")
         similarity = float(embeddings[0] @ embeddings[1])
+        if not __import__("math").isfinite(similarity):
+            raise ValueError("embedding similarity must be finite")
 
         return round(max(0, min(100, similarity * 100)), 1)
 
