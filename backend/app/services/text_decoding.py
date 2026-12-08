@@ -14,6 +14,10 @@ def decode_job_description_text(file_bytes: bytes) -> str:
     try:
         return file_bytes.decode(encoding)
     except UnicodeDecodeError as exc:
+        # Older Windows editors commonly save text as Windows-1252 without
+        # adding a byte-order mark. Preserve those Western European names.
+        if encoding == "utf-8-sig":
+            return file_bytes.decode("cp1252")
         raise HTTPException(
             status_code=400,
             detail=(
