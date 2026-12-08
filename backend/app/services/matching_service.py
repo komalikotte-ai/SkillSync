@@ -2,7 +2,21 @@
 
 from fastapi import HTTPException
 
+from app.core.config import (
+    ANALYSIS_CACHE_MAX_ENTRIES,
+    ANALYSIS_CACHE_TTL_SECONDS,
+)
+from app.services.analysis_cache import (
+    AnalysisCache,
+    build_analysis_cache_key,
+)
 from app.services.skill_extraction import extract_skills
+
+
+analysis_cache = AnalysisCache(
+    ttl_seconds=ANALYSIS_CACHE_TTL_SECONDS,
+    max_entries=ANALYSIS_CACHE_MAX_ENTRIES,
+)
 
 
 def calculate_semantic_similarity(
@@ -89,7 +103,16 @@ def analyze_match(
     resume_text: str,
     job_text: str
 ) -> dict:
-    """Run semantic matching, skill analysis and scoring."""
+    """Run semantic matching, skill analysis and scoring.
+
+    Completed results are cached in memory using a digest of the exact input
+    text and model identity. The cache is bounded and expires automatically.
+    """
+    cache_key = build_analysis_cache_key(model, resume_text, job_text)
+    cached_result = analysis_cache.get(cache_key)
+    if cached_result is not None:
+        return cached_result
+
     semantic_score = calculate_semantic_similarity(
         model,
         resume_text,
@@ -135,7 +158,7 @@ def analyze_match(
         missing_skills
     )
 
-    return {
+    result = {
         "match_score": match_score,
         "semantic_similarity_score": semantic_score,
         "skill_match_percentage": skill_match_percentage,
@@ -151,3 +174,5 @@ def analyze_match(
         "required_skills": required_skills,
         "suggestions": suggestions
     }
+    analysis_cache.set(cache_key, result)
+    return result

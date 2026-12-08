@@ -56,6 +56,33 @@ class SkillExtractionTests(unittest.TestCase):
         self.assertIn("Machine Learning", result)
         self.assertIn("Artificial Intelligence", result)
 
+    def test_aliases_are_added_to_their_categories(self):
+        result = extract_categorized_skills(
+            "JS, TS, ML, AI, OOP, PowerBI, Postgres and NodeJS"
+        )
+
+        self.assertIn("JavaScript", result["programming_languages"])
+        self.assertIn("TypeScript", result["programming_languages"])
+        self.assertIn("Machine Learning", result["data_science_ai"])
+        self.assertIn("Artificial Intelligence", result["data_science_ai"])
+        self.assertIn(
+            "Object-Oriented Programming",
+            result["core_concepts"],
+        )
+        self.assertIn("Power BI", result["tools_analytics"])
+        self.assertIn("PostgreSQL", result["databases"])
+        self.assertIn("Node.js", result["web_development"])
+
+    def test_alias_extraction_does_not_leak_between_calls(self):
+        extract_categorized_skills("JS and ML")
+        result = extract_categorized_skills("Python")
+
+        self.assertEqual(
+            result["programming_languages"],
+            ["Python"],
+        )
+        self.assertEqual(result["data_science_ai"], [])
+
     def test_case_insensitive_matching(self):
         result = extract_skills("python, REACT and docker")
 
