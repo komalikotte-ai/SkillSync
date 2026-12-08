@@ -183,7 +183,17 @@ function App() {
         body: formData,
       });
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data = {};
+      if (responseText) {
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(
+            `The server returned an unexpected response (HTTP ${response.status}). Please try again or contact support if the issue continues.`
+          );
+        }
+      }
 
       if (!response.ok) {
         const message =
