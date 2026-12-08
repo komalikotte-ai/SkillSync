@@ -67,7 +67,7 @@ SKILL_ALIASES = {
 def _build_skill_pattern(skill: str) -> re.Pattern:
     """Build a case-insensitive pattern with safe word boundaries."""
     return re.compile(
-        r"(?<!\\w)" + re.escape(skill) + r"(?!\\w)",
+        r"(?<!\w)" + re.escape(skill) + r"(?!\w)",
         re.IGNORECASE,
     )
 
