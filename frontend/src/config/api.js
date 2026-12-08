@@ -28,6 +28,10 @@ export function normalizeApiBaseUrl(value) {
     throw new Error("VITE_API_URL must not contain embedded credentials.");
   }
 
+  if (parsed.search || parsed.hash) {
+    throw new Error("VITE_API_URL must not contain a query string or fragment.");
+  }
+
   return candidate.replace(/\/+$/, "");
 }
 
