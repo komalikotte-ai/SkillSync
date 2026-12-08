@@ -10,6 +10,7 @@ from app.core.config import (
     MAX_JOB_DESCRIPTION_CHARACTERS,
     MAX_PDF_PAGES,
     MAX_DOCX_UNCOMPRESSED_BYTES,
+    SEMANTIC_SIMILARITY_WEIGHT,
 )
 from app.schemas.system import HomeResponse, HealthResponse, CapabilitiesResponse
 
@@ -56,4 +57,6 @@ def capabilities():
         "max_job_description_characters": MAX_JOB_DESCRIPTION_CHARACTERS,
         "max_pdf_pages": MAX_PDF_PAGES,
         "max_docx_uncompressed_bytes": MAX_DOCX_UNCOMPRESSED_BYTES,
+        "semantic_similarity_weight": SEMANTIC_SIMILARITY_WEIGHT,
+        "skill_match_weight": 100 - SEMANTIC_SIMILARITY_WEIGHT,
     }
