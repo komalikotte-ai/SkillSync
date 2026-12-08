@@ -14,12 +14,10 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         Jan 2024 - Mar 2024
         • Developed backend APIs
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["job_title"], "Python Developer Intern")
-        self.assertEqual(result[0]["company"], "ABC Technologies")
+        self.assertEqual(result[0]["company_name"], "ABC Technologies")
 
     def test_extracts_date_range(self):
         resume = """
@@ -28,9 +26,7 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         Jan 2023 - Dec 2024
         • Built web applications
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(result[0]["start_date"], "Jan 2023")
         self.assertEqual(result[0]["end_date"], "Dec 2024")
         self.assertFalse(result[0]["is_current"])
@@ -42,11 +38,10 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         June 2025 - Present
         • Worked on Python projects
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(len(result), 1)
         self.assertTrue(result[0]["is_current"])
+        self.assertIsNone(result[0]["end_date"])
 
     def test_extracts_responsibilities(self):
         resume = """
@@ -56,15 +51,10 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         • Analyzed business data
         • Created reports
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(
-            result[0]["responsibilities"],
-            [
-                "Analyzed business data",
-                "Created reports",
-            ],
+            result[0]["description"],
+            "Analyzed business data Created reports",
         )
 
     def test_extracts_multiple_experiences(self):
@@ -81,12 +71,10 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         EDUCATION
         Bachelor of Technology
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(len(result), 2)
-        self.assertEqual(result[0]["company"], "Company A")
-        self.assertEqual(result[1]["company"], "Company B")
+        self.assertEqual(result[0]["company_name"], "Company A")
+        self.assertEqual(result[1]["company_name"], "Company B")
 
     def test_stops_at_education_section(self):
         resume = """
@@ -99,9 +87,7 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         Student
         Jan 2020 - Jan 2024
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(len(result), 1)
 
     def test_returns_empty_when_experience_section_missing(self):
@@ -110,7 +96,6 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         Bachelor of Technology
         2022 - 2026
         """
-
         self.assertEqual(extract_work_experience(resume), [])
 
     def test_returns_empty_for_invalid_input(self):
@@ -125,9 +110,7 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         2023 - 2024
         • Assisted development team
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(result[0]["start_date"], "2023")
         self.assertEqual(result[0]["end_date"], "2024")
 
@@ -138,9 +121,7 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         01/2024 - 06/2024
         • Created web pages
         """
-
         result = extract_work_experience(resume)
-
         self.assertEqual(result[0]["start_date"], "01/2024")
         self.assertEqual(result[0]["end_date"], "06/2024")
 
