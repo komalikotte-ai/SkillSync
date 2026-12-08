@@ -1,0 +1,99 @@
+"""Tests for work experience extraction."""
+
+import unittest
+
+from app.services.experience_extraction import extract_work_experience
+
+
+class WorkExperienceExtractionTests(unittest.TestCase):
+    def test_extracts_job_title_and_company(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\nPython Developer Intern | ABC Technologies\n"
+            "Jan 2024 - Mar 2024\n• Developed backend APIs"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Python Developer Intern")
+        self.assertEqual(result[0]["company_name"], "ABC Technologies")
+
+    def test_extracts_date_range(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nSoftware Engineer | Example Company\n"
+            "Jan 2023 - Dec 2024\n• Built web applications"
+        )
+        self.assertEqual(result[0]["start_date"], "Jan 2023")
+        self.assertEqual(result[0]["end_date"], "Dec 2024")
+        self.assertFalse(result[0]["is_current"])
+
+    def test_detects_current_employment(self):
+        result = extract_work_experience(
+            "PROFESSIONAL EXPERIENCE\nDeveloper Intern | Tech Company\n"
+            "June 2025 - Present\n• Worked on Python projects"
+        )
+        self.assertTrue(result[0]["is_current"])
+        self.assertIsNone(result[0]["end_date"])
+
+    def test_extracts_responsibilities(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\nData Analyst | Data Company\n2024 - 2025\n"
+            "• Analyzed business data\n• Created reports"
+        )
+        self.assertEqual(
+            result[0]["description"],
+            "Analyzed business data Created reports",
+        )
+
+    def test_extracts_multiple_experiences_without_mixing_descriptions(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nPython Developer | Company A\nJan 2024 - Mar 2024\n"
+            "• Developed APIs\nDesigned internal workflows\n"
+            "Java Developer | Company B\nApr 2024 - Present\n"
+            "• Developed applications\nEDUCATION\nB.Tech"
+        )
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["company_name"], "Company A")
+        self.assertEqual(result[1]["company_name"], "Company B")
+        self.assertEqual(
+            result[0]["description"],
+            "Developed APIs Designed internal workflows",
+        )
+        self.assertEqual(
+            result[1]["description"],
+            "Developed applications",
+        )
+
+    def test_stops_at_education_section(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nDeveloper | Company A\n2024 - 2025\n"
+            "• Built applications\nEDUCATION\nStudent\n2020 - 2024"
+        )
+        self.assertEqual(len(result), 1)
+
+    def test_returns_empty_without_experience_section(self):
+        self.assertEqual(
+            extract_work_experience("EDUCATION\nB.Tech\n2022 - 2026"), []
+        )
+
+    def test_returns_empty_for_invalid_input(self):
+        self.assertEqual(extract_work_experience(""), [])
+        self.assertEqual(extract_work_experience(None), [])
+        self.assertEqual(extract_work_experience(123), [])
+
+    def test_handles_year_only_dates(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\nSoftware Intern | Example Ltd\n"
+            "2023 - 2024\n• Assisted development team"
+        )
+        self.assertEqual(result[0]["start_date"], "2023")
+        self.assertEqual(result[0]["end_date"], "2024")
+
+    def test_handles_numeric_month_dates(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nWeb Developer | Example Ltd\n"
+            "01/2024 - 06/2024\n• Created web pages"
+        )
+        self.assertEqual(result[0]["start_date"], "01/2024")
+        self.assertEqual(result[0]["end_date"], "06/2024")
+
+
+if __name__ == "__main__":
+    unittest.main()

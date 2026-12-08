@@ -1,4 +1,4 @@
-﻿"""Categorized skill dictionary and skill extraction service."""
+"""Categorized skill dictionary and skill extraction service."""
 
 import re
 from collections import OrderedDict
@@ -75,32 +75,23 @@ def _build_skill_pattern(skill: str) -> re.Pattern:
 def extract_categorized_skills(text: str) -> dict[str, list[str]]:
     """Extract detected skills grouped by category."""
     if not isinstance(text, str) or not text.strip():
-        return {
-            category: []
-            for category in SKILL_CATEGORIES
-        }
+        return {category: [] for category in SKILL_CATEGORIES}
 
     normalized_text = text.casefold()
-
     results = {}
 
     for category, skills in SKILL_CATEGORIES.items():
         found = []
-
-        for skill in skills:
-            pattern = _build_skill_pattern(skill)
-
-            if pattern.search(normalized_text):
-                found.append(skill)
-
+        for skill_name in skills:
+            if _build_skill_pattern(skill_name).search(normalized_text):
+                found.append(skill_name)
         results[category] = found
 
-    # Resolve aliases to their canonical skill names.
     for alias, canonical in SKILL_ALIASES.items():
         if _build_skill_pattern(alias).search(normalized_text):
             for category, skills in SKILL_CATEGORIES.items():
-                if canonical in skills and canonical not in results[category]:
-                    results[category].append(canonical)
+                if canonical in SKILL_CATEGORIES[category] and canonical not in skills:
+                    skills.append(canonical)
 
     return results
 
@@ -108,9 +99,8 @@ def extract_categorized_skills(text: str) -> dict[str, list[str]]:
 def extract_skills(text: str) -> list[str]:
     """Return a flat, duplicate-free list of detected skills."""
     categorized = extract_categorized_skills(text)
-
     return list(OrderedDict.fromkeys(
-        skill
+        skill_name
         for skills in categorized.values()
-        for skill in skills
+        for skill_name in skills
     ))

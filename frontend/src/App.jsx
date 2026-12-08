@@ -230,8 +230,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function selectFile(event, type) {
-    const file = event.target.files?.[0] || null;
+  function selectFile(input, type, file = input.files?.[0]) {
     setError("");
     setResult(null);
 
@@ -240,14 +239,14 @@ function App() {
     if (type === "resume") {
       if (!file.name.toLowerCase().endsWith(".pdf")) {
         setResume(null);
-        event.target.value = "";
+       input.value = "";
         setError("Please choose a resume in PDF format.");
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
         setResume(null);
-        event.target.value = "";
+        input.value = "";
         setError("Your resume must be 5 MB or smaller.");
         return;
       }
@@ -258,14 +257,14 @@ function App() {
 
       if (!name.endsWith(".pdf") && !name.endsWith(".txt")) {
         setJdFile(null);
-        event.target.value = "";
+        input.value = "";
         setError("Please choose a PDF or TXT job description.");
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
         setJdFile(null);
-        event.target.value = "";
+        input.value = "";
         setError("The job description file must be 5 MB or smaller.");
         return;
       }
@@ -284,6 +283,10 @@ function App() {
 
   const suggestions = Array.isArray(result?.suggestions)
     ? result.suggestions
+    : [];
+
+  const workExperience = Array.isArray(result?.work_experience)
+    ? result.work_experience
     : [];
 
   const semanticScore = Math.max(
@@ -343,6 +346,32 @@ function App() {
       </aside>
 
       <main className="main-content" id="home">
+        <details className="mobile-menu">
+  <summary>Menu</summary>
+
+  <nav aria-label="Mobile navigation">
+    <a
+      href="#analyzer"
+      onClick={(event) => {
+        event.currentTarget.closest("details").open = false;
+      }}
+    >
+      Resume Analyzer
+    </a>
+
+    {result && (
+      <a
+        href="#results"
+        onClick={(event) => {
+          event.currentTarget.closest("details").open = false;
+        }}
+      >
+        Match Results
+      </a>
+    )}
+  </nav>
+</details>
+
         <header className="topbar">
           <div>
             <div className="breadcrumb">Workspace / Resume Analyzer</div>
@@ -395,40 +424,51 @@ function App() {
           </div>
         </section>
 
-        <section className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-icon purple">
-              <FileText size={20} />
-            </div>
-            <div>
-              <p className="stat-label">Resume format</p>
-              <h3>PDF</h3>
-              <span>Up to 5 MB</span>
-            </div>
-          </div>
+        <section className="stats-grid" aria-labelledby="feature-showcase-title">
+  <h2 id="feature-showcase-title" className="showcase-title">
+    How SkillSync helps you
+  </h2>
 
-          <div className="stat-card">
-            <div className="stat-icon blue">
-              <BrainCircuit size={20} />
-            </div>
-            <div>
-              <p className="stat-label">Matching engine</p>
-              <h3>Semantic AI</h3>
-              <span>Text similarity analysis</span>
-            </div>
-          </div>
+  <div className="stat-card">
+    <div className="stat-icon purple">
+      <FileText size={20} aria-hidden="true" />
+    </div>
+    <div>
+      <p className="stat-label">Resume comparison</p>
+      <h3>Compare a role</h3>
+      <span>
+        Upload your PDF resume and add the job description you want to target.
+      </span>
+    </div>
+  </div>
 
-          <div className="stat-card">
-            <div className="stat-icon green">
-              <BriefcaseBusiness size={20} />
-            </div>
-            <div>
-              <p className="stat-label">Analysis includes</p>
-              <h3>Skill gaps</h3>
-              <span>Matched and missing skills</span>
-            </div>
-          </div>
-        </section>
+  <div className="stat-card">
+    <div className="stat-icon blue">
+      <BrainCircuit size={20} aria-hidden="true" />
+    </div>
+    <div>
+      <p className="stat-label">Skill gap analysis</p>
+      <h3>Explore your skills</h3>
+      <span>
+        See which required skills appear in your resume and which ones may
+        need attention.
+      </span>
+    </div>
+  </div>
+
+  <div className="stat-card">
+    <div className="stat-icon green">
+      <BriefcaseBusiness size={20} aria-hidden="true" />
+    </div>
+    <div>
+      <p className="stat-label">Learning roadmap</p>
+      <h3>Plan your next steps</h3>
+      <span>
+        Use your skill gaps to choose what to learn and practise next.
+      </span>
+    </div>
+  </div>
+</section>
 
         <section className="analyzer-layout" id="analyzer">
           <div className="panel input-panel">
@@ -450,9 +490,26 @@ function App() {
                   Your resume <span>*</span>
                 </label>
 
-                <div
-                  className="upload-box"
-                  role="button"
+               <div
+  className="upload-box"
+  onDragOver={(event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  }}
+  onDrop={(event) => {
+    event.preventDefault();
+
+    const files = event.dataTransfer.files;
+    if (files.length !== 1) {
+      setError("Please drop one resume PDF at a time.");
+      return;
+    }
+
+    const input = resumeInputRef.current;
+    input.value = "";
+    selectFile(input, "resume", files[0]);
+  }}
+  role="button"
                   tabIndex={0}
                   onClick={() => resumeInputRef.current?.click()}
                   onKeyDown={(event) => {
@@ -494,9 +551,23 @@ function App() {
                       resumeInputRef.current?.click();
                     }}
                   >
-                    {resume ? "Change" : "Browse"}
+                  {resume ? "Replace PDF" : "Choose PDF"}
                   </button>
                 </div>
+                {resume && (
+                  <button
+                    type="button"
+                    className="resume-remove"
+                    onClick={() => {
+                      setResume(null);
+                      resumeInputRef.current.value = "";
+                      setResult(null);
+                      setError("");
+                    }}
+                  >
+                    Remove file
+                  </button>
+                )}
               </div>
 
               <div className="field-block">
@@ -788,6 +859,45 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                 <strong>{missingSkills.length}</strong>
               </div>
             </div>
+
+            <section className="panel experience-panel" aria-labelledby="experience-heading">
+              <div className="skills-title purple-text">
+                <BriefcaseBusiness size={21} />
+                <h3 id="experience-heading">Work experience detected</h3>
+                <span className="skill-count">{workExperience.length}</span>
+              </div>
+
+              <p className="skills-description">
+                Roles identified from the experience section of your resume. Check the extracted details for accuracy.
+              </p>
+
+              {workExperience.length ? (
+                <div className="experience-list">
+                  {workExperience.map((item, index) => (
+                    <article className="experience-item" key={`${item.company_name || "company"}-${item.start_date || "date"}-${index}`}>
+                      <div className="experience-item-heading">
+                        <div>
+                          <h4>{item.job_title || "Role not specified"}</h4>
+                          <p className="experience-company">{item.company_name || "Company not specified"}</p>
+                        </div>
+                        <span className="experience-dates">
+                          {item.start_date || "Start date not listed"} – {item.is_current ? "Present" : item.end_date || "End date not listed"}
+                        </span>
+                      </div>
+                      {item.description ? (
+                        <p className="experience-description">{item.description}</p>
+                      ) : (
+                        <p className="empty-state">No responsibilities were extracted for this role.</p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="empty-state experience-empty">
+                  No work experience entries were detected. This can happen when dates or role headings are missing or formatted unusually.
+                </p>
+              )}
+            </section>
 
             <div className="panel score-breakdown-panel">
               <div className="skills-title purple-text">

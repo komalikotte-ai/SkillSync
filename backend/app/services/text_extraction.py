@@ -20,7 +20,6 @@ from app.core.config import MAX_UPLOAD_BYTES
 def _normalize_extracted_text(text: str) -> str:
     """Normalize whitespace and common Unicode artifacts."""
     text = unicodedata.normalize("NFKC", text)
-
     text = (
         text
         .replace("\x00", "")
@@ -30,7 +29,6 @@ def _normalize_extracted_text(text: str) -> str:
     )
 
     normalized_lines = []
-
     for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         line = line.replace("\t", " ")
         line = re.sub(r" +", " ", line).strip()
@@ -38,7 +36,6 @@ def _normalize_extracted_text(text: str) -> str:
 
     text = "\n".join(normalized_lines)
     text = re.sub(r"\n{3,}", "\n\n", text)
-
     return text.strip()
 
 
@@ -51,7 +48,6 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
                     status_code=400,
                     detail="This PDF is password-protected. Please upload an unlocked PDF."
                 )
-
             if document.page_count == 0:
                 raise HTTPException(
                     status_code=400,
@@ -59,10 +55,8 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
                 )
 
             page_text = []
-
             for page in document:
                 extracted = page.get_text("text", sort=True)
-
                 if extracted.strip():
                     page_text.append(extracted)
 
@@ -80,7 +74,6 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
         ) from exc
 
     text = _normalize_extracted_text("\n\n".join(page_text))
-
     if not text:
         raise HTTPException(
             status_code=400,
@@ -89,7 +82,6 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
                 "Scanned PDFs may require OCR."
             )
         )
-
     return text
 
 
@@ -99,24 +91,19 @@ def extract_docx_text(docx_bytes: bytes) -> str:
         document = Document(BytesIO(docx_bytes))
         extracted_blocks = []
 
-        # Preserve the order of paragraphs and tables in the document body.
         for element in document.element.body.iterchildren():
             if isinstance(element, CT_P):
                 paragraph = Paragraph(element, document)
-
                 if paragraph.text.strip():
                     extracted_blocks.append(paragraph.text)
-
             elif isinstance(element, CT_Tbl):
                 table = Table(element, document)
-
                 for row in table.rows:
                     cell_texts = [
                         cell.text.strip()
                         for cell in row.cells
                         if cell.text.strip()
                     ]
-
                     if cell_texts:
                         extracted_blocks.append(" | ".join(cell_texts))
 
@@ -133,20 +120,17 @@ def extract_docx_text(docx_bytes: bytes) -> str:
         ) from exc
 
     text = _normalize_extracted_text("\n\n".join(extracted_blocks))
-
     if not text:
         raise HTTPException(
             status_code=400,
             detail="No readable text was found in the DOCX file."
         )
-
     return text
 
 
 async def read_job_description_file(jd_file: UploadFile) -> str:
     """Read a PDF or UTF-8 TXT job-description file."""
     filename = (jd_file.filename or "").lower()
-
     if not filename.endswith((".pdf", ".txt")):
         raise HTTPException(
             status_code=400,
@@ -154,7 +138,6 @@ async def read_job_description_file(jd_file: UploadFile) -> str:
         )
 
     file_bytes = await jd_file.read()
-
     if not file_bytes:
         raise HTTPException(
             status_code=400,
@@ -176,7 +159,6 @@ async def read_job_description_file(jd_file: UploadFile) -> str:
                 status_code=400,
                 detail="The uploaded job description is not a valid PDF."
             )
-
         text = extract_pdf_text(file_bytes)
     else:
         try:
@@ -192,5 +174,4 @@ async def read_job_description_file(jd_file: UploadFile) -> str:
             status_code=400,
             detail="No text was found in the job description file."
         )
-
     return text.strip()

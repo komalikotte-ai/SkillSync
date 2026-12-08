@@ -1,8 +1,10 @@
-﻿"""Response schemas for resume analysis."""
+"""Response schemas for resume analysis."""
 
 from typing import Literal
 
 from pydantic import BaseModel
+
+from app.schemas.experience import WorkExperience
 
 
 class ScoreBreakdown(BaseModel):
@@ -24,5 +26,6 @@ class AnalysisResponse(BaseModel):
     resume_skills: list[str]
     required_skills: list[str]
     suggestions: list[str]
+    work_experience: list[WorkExperience]
     resume_characters_analyzed: int
     note: str
