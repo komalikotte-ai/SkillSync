@@ -14,7 +14,7 @@ def build_docx(with_header=False, with_footer=False):
 
     if with_header:
         document.sections[0].header.paragraphs[0].text = (
-            "komali@example.com | +91 9876543210"
+            "candidate@example.com | +91 9876543210"
         )
 
     if with_footer:
@@ -37,7 +37,7 @@ class DOCXTextExtractionTests(unittest.TestCase):
     def test_extracts_header_contact_information(self):
         result = extract_docx_text(build_docx(with_header=True))
 
-        self.assertIn("komali@example.com", result)
+        self.assertIn("candidate@example.com", result)
         self.assertIn("+91 9876543210", result)
 
     def test_extracts_footer_content(self):
@@ -51,7 +51,7 @@ class DOCXTextExtractionTests(unittest.TestCase):
         )
 
         self.assertIn("Resume body content", result)
-        self.assertIn("komali@example.com", result)
+        self.assertIn("candidate@example.com", result)
         self.assertIn("Portfolio: example.dev", result)
 
 
