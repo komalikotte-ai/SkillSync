@@ -15,22 +15,41 @@ class AnalysisCache:
         self.max_entries = max(1, max_entries)
         self._entries: OrderedDict[str, tuple[float, Any]] = OrderedDict()
         self._lock = RLock()
+        self._hits = 0
+        self._misses = 0
+        self._evictions = 0
+
+    @property
+    def stats(self) -> dict[str, int]:
+        """Return a consistent snapshot of cache activity counters."""
+        with self._lock:
+            return {
+                "hits": self._hits,
+                "misses": self._misses,
+                "evictions": self._evictions,
+                "entries": len(self._entries),
+            }
 
     def get(self, key: str) -> Any | None:
         """Return a defensive copy of a live entry, or None on a miss."""
         if self.ttl_seconds == 0:
+            with self._lock:
+                self._misses += 1
             return None
 
         with self._lock:
             entry = self._entries.get(key)
             if entry is None:
+                self._misses += 1
                 return None
 
             expires_at, value = entry
             if expires_at <= monotonic():
                 del self._entries[key]
+                self._misses += 1
                 return None
 
+            self._hits += 1
             self._entries.move_to_end(key)
             return deepcopy(value)
 
@@ -48,6 +67,7 @@ class AnalysisCache:
 
             while len(self._entries) > self.max_entries:
                 self._entries.popitem(last=False)
+                self._evictions += 1
 
     def clear(self) -> None:
         """Remove all cached analyses."""
