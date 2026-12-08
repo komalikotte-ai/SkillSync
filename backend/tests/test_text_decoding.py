@@ -36,12 +36,22 @@ class JobDescriptionTextDecodingTests(unittest.TestCase):
             "Data engineer",
         )
 
+    def test_decodes_utf32_little_endian(self):
+        self.assertEqual(
+            decode_job_description_text("Data scientist".encode("utf-32")),
+            "Data scientist",
+        )
+
+    def test_decodes_utf32_big_endian(self):
+        content = bytes.fromhex("0000feff") + "Data engineer".encode("utf-32-be")
+        self.assertEqual(decode_job_description_text(content), "Data engineer")
+
     def test_rejects_unsupported_binary_content(self):
         with self.assertRaises(HTTPException) as context:
             decode_job_description_text(b"\xff\xfe\x00")
 
         self.assertEqual(context.exception.status_code, 400)
-        self.assertIn("UTF-8 or UTF-16", context.exception.detail)
+        self.assertIn("UTF-8, UTF-16, or UTF-32", context.exception.detail)
 
 
 if __name__ == "__main__":
