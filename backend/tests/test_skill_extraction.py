@@ -35,6 +35,15 @@ class SkillExtractionTests(unittest.TestCase):
             result["soft_skills"]
         )
 
+    def test_extracts_cloud_provider_services_and_aliases(self):
+        result = extract_categorized_skills(
+            "S3, EC2, Lambda, CloudFormation, Azure Functions and BigQuery"
+        )
+        self.assertEqual(
+            result["cloud_devops"],
+            ["Amazon S3", "Amazon EC2", "AWS Lambda", "CloudFormation", "Azure Functions", "BigQuery"],
+        )
+
     def test_extracts_multiple_categories(self):
         result = extract_categorized_skills(
             "Python, React, PostgreSQL, Docker and problem solving."
@@ -101,15 +110,6 @@ class SkillExtractionTests(unittest.TestCase):
     def test_maps_sql_server_aliases_to_specific_canonical_skill(self):
         result = extract_skills("MS SQL and Microsoft SQL Server")
         self.assertIn("SQL Server", result)
-
-    def test_extracts_cloud_provider_services_and_aliases(self):
-        result = extract_categorized_skills(
-            "S3, EC2, Lambda, CloudFormation, Azure Functions and BigQuery"
-        )
-        self.assertEqual(
-            result["cloud_devops"],
-            ["Amazon S3", "Amazon EC2", "AWS Lambda", "CloudFormation", "Azure Functions", "BigQuery"],
-        )
 
     def test_alias_extraction_does_not_leak_between_calls(self):
         extract_categorized_skills("JS and ML")
