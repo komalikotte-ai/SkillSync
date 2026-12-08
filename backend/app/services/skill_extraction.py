@@ -37,6 +37,10 @@ SKILL_CATEGORIES = {
         "CI/CD", "MLOps", "Terraform", "Jenkins", "GitLab",
         "GitHub Actions", "Google Cloud Platform",
     ],
+    "mobile_development": [
+        "React Native", "Flutter", "Android", "iOS",
+        "SwiftUI", "Jetpack Compose",
+    ],
     "tools_analytics": [
         "Power BI", "Excel", "Tableau",
         "Streamlit", "Selenium", "Jira", "Jupyter", "Apache Spark",
@@ -92,6 +96,7 @@ SKILL_ALIASES = {
     "Power-BI": "Power BI",
     "React.js": "React",
     "Vue JS": "Vue.js",
+    "ReactNative": "React Native",
 }
 
 
