@@ -4,7 +4,7 @@ from unittest.mock import patch
 import numpy as np
 from fastapi import HTTPException
 
-from app.services.matching_service import calculate_semantic_similarity
+from app.services.matching_service import calculate_semantic_similarity, analyze_match
 
 
 class FakeModel:
@@ -16,6 +16,22 @@ class FakeModel:
 
 
 class SemanticSimilarityTests(unittest.TestCase):
+    def test_rejects_empty_resume_before_model_inference(self):
+        class UnusedModel:
+            called = False
+            def encode(self, *args, **kwargs):
+                self.called = True
+        model = UnusedModel()
+        with self.assertRaises(HTTPException) as context:
+            analyze_match(model, "  ", "Python developer")
+        self.assertEqual(context.exception.status_code, 400)
+        self.assertFalse(model.called)
+
+    def test_rejects_empty_job_description_before_model_inference(self):
+        with self.assertRaises(HTTPException) as context:
+            analyze_match(object(), "Python developer", "\n  ")
+        self.assertEqual(context.exception.status_code, 400)
+
     def test_returns_percentage_for_identical_embeddings(self):
         model = FakeModel([[1, 0], [1, 0]])
         self.assertEqual(calculate_semantic_similarity(model, "resume", "job"), 100.0)
