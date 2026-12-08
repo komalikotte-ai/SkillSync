@@ -1,5 +1,6 @@
-﻿fastapi
+fastapi
 uvicorn[standard]
 python-multipart
 sentence-transformers
 PyMuPDF
+python-docx
