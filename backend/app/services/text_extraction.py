@@ -14,7 +14,7 @@ from docx.oxml.table import CT_Tbl
 from docx.opc.exceptions import PackageNotFoundError
 from fastapi import HTTPException, UploadFile
 
-from app.core.config import MAX_UPLOAD_BYTES
+from app.core.config import MAX_UPLOAD_BYTES, MAX_PDF_PAGES
 from app.services.upload_validation import read_upload_limited
 
 
@@ -53,6 +53,14 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
                 raise HTTPException(
                     status_code=400,
                     detail="The PDF does not contain any pages."
+                )
+            if document.page_count > MAX_PDF_PAGES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        "PDF exceeds the maximum supported page count of "
+                        f"{MAX_PDF_PAGES}. Please upload a shorter document."
+                    )
                 )
 
             page_text = []
