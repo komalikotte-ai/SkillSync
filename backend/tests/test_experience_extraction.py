@@ -130,6 +130,15 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         self.assertEqual(result[0]["job_title"], "Data Analyst")
         self.assertEqual(result[0]["company_name"], "Northwind")
 
+    def test_stops_at_profile_and_objective_sections(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nDeveloper | Company A\n2024 - 2025\n"
+            "• Built APIs\nPROFILE\nPython developer\n"
+            "Jan 2020 - Dec 2020\n• Career objective text"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["description"], "Built APIs")
+
     def test_stops_at_education_section(self):
         result = extract_work_experience(
             "EXPERIENCE\nDeveloper | Company A\n2024 - 2025\n"
