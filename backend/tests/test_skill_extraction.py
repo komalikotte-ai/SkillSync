@@ -102,6 +102,20 @@ class SkillExtractionTests(unittest.TestCase):
         result = extract_skills("MS SQL and Microsoft SQL Server")
         self.assertIn("SQL Server", result)
 
+    def test_extracts_common_data_engineering_and_mobile_skills(self):
+        result = extract_categorized_skills(
+            "Kafka, Airflow, Snowflake, dbt, ETL, Data Warehousing, "
+            "React Native, Flutter, Android, iOS, SwiftUI and Jetpack Compose"
+        )
+        self.assertEqual(
+            result["data_engineering"],
+            ["Apache Kafka", "Apache Airflow", "Snowflake", "dbt", "ETL", "Data Warehousing"],
+        )
+        self.assertEqual(
+            result["mobile_development"],
+            ["React Native", "Flutter", "Android", "iOS", "SwiftUI", "Jetpack Compose"],
+        )
+
     def test_alias_extraction_does_not_leak_between_calls(self):
         extract_categorized_skills("JS and ML")
         result = extract_categorized_skills("Python")
