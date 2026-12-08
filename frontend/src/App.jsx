@@ -285,6 +285,10 @@ function App() {
     ? result.suggestions
     : [];
 
+  const workExperience = Array.isArray(result?.work_experience)
+    ? result.work_experience
+    : [];
+
   const semanticScore = Math.max(
     0,
     Math.min(
@@ -855,6 +859,45 @@ We are looking for a Python developer with knowledge of machine learning, SQL, a
                 <strong>{missingSkills.length}</strong>
               </div>
             </div>
+
+            <section className="panel experience-panel" aria-labelledby="experience-heading">
+              <div className="skills-title purple-text">
+                <BriefcaseBusiness size={21} />
+                <h3 id="experience-heading">Work experience detected</h3>
+                <span className="skill-count">{workExperience.length}</span>
+              </div>
+
+              <p className="skills-description">
+                Roles identified from the experience section of your resume. Check the extracted details for accuracy.
+              </p>
+
+              {workExperience.length ? (
+                <div className="experience-list">
+                  {workExperience.map((item, index) => (
+                    <article className="experience-item" key={`${item.company_name || "company"}-${item.start_date || "date"}-${index}`}>
+                      <div className="experience-item-heading">
+                        <div>
+                          <h4>{item.job_title || "Role not specified"}</h4>
+                          <p className="experience-company">{item.company_name || "Company not specified"}</p>
+                        </div>
+                        <span className="experience-dates">
+                          {item.start_date || "Start date not listed"} – {item.is_current ? "Present" : item.end_date || "End date not listed"}
+                        </span>
+                      </div>
+                      {item.description ? (
+                        <p className="experience-description">{item.description}</p>
+                      ) : (
+                        <p className="empty-state">No responsibilities were extracted for this role.</p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="empty-state experience-empty">
+                  No work experience entries were detected. This can happen when dates or role headings are missing or formatted unusually.
+                </p>
+              )}
+            </section>
 
             <div className="panel score-breakdown-panel">
               <div className="skills-title purple-text">
