@@ -41,6 +41,11 @@ def normalize_extracted_text(text: str) -> str:
     return text.strip()
 
 
+
+# Backward-compatible private alias used by existing internal callers and tests.
+_normalize_extracted_text = normalize_extracted_text
+
+
 def extract_pdf_text(pdf_bytes: bytes) -> str:
     """Extract readable, ordered and normalized text from PDF bytes."""
     try:
