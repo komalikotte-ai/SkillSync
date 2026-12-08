@@ -110,7 +110,17 @@ SkillSync/
 
 
 
-\## Running Locally
+\## Frontend API Configuration
+
+The frontend reads its backend base URL from the `VITE_API_URL` environment
+variable. Copy `frontend/.env.example` to `frontend/.env.local` and set the
+URL for your environment. If the variable is omitted, local development uses
+`http://127.0.0.1:8000`.
+
+Vite embeds `VITE_*` values into the browser bundle at build time. Do not put
+API keys, passwords, or other secrets in these variables.
+
+## Running Locally
 
 
 
