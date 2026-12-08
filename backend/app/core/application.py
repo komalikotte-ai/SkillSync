@@ -1,6 +1,7 @@
 """FastAPI application factory for SkillSync."""
 
 import logging
+from time import perf_counter
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,15 +43,29 @@ def create_app() -> FastAPI:
         )
         request.state.request_id = request_id
 
-        response = await call_next(request)
-        response.headers["X-Request-ID"] = request_id
+        started_at = perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            duration_ms = (perf_counter() - started_at) * 1000
+            request_logger.exception(
+                "request failed request_id=%s method=%s path=%s duration_ms=%.2f",
+                request_id,
+                request.method,
+                request.url.path,
+                duration_ms,
+            )
+            raise
 
+        response.headers["X-Request-ID"] = request_id
+        duration_ms = (perf_counter() - started_at) * 1000
         request_logger.info(
-            "request completed request_id=%s method=%s path=%s status_code=%s",
+            "request completed request_id=%s method=%s path=%s status_code=%s duration_ms=%.2f",
             request_id,
             request.method,
             request.url.path,
             response.status_code,
+            duration_ms,
         )
         return response
 
