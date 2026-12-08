@@ -17,6 +17,7 @@ from app.services.text_extraction import (
     extract_pdf_text,
     extract_docx_text,
     read_job_description_file,
+    normalize_extracted_text,
 )
 from app.services.matching_service import analyze_match
 from app.services.upload_validation import read_upload_limited
@@ -90,7 +91,7 @@ async def analyze_resume(
         job_text = await read_job_description_file(jd_file)
         jd_source = "file"
     elif job_description.strip():
-        job_text = job_description.strip()
+        job_text = normalize_extracted_text(job_description)
         jd_source = "text"
     else:
         raise HTTPException(
