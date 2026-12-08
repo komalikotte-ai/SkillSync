@@ -174,3 +174,26 @@ svg {
     overflow-wrap: break-word;
   }
 }
+
+/* Touch-friendly controls and stronger high-contrast focus indicators. */
+@media (pointer: coarse) {
+  button,
+  input[type="file"],
+  select {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    border-width: 2px;
+  }
+}
