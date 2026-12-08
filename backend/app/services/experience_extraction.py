@@ -35,7 +35,7 @@ INLINE_DATE_RANGE_PATTERN = re.compile(
 )
 BULLET_PATTERN = re.compile(r"^\s*(?:[-*•▪◦]|\d+[.)])\s*")
 ROLE_HEADING_PATTERN = re.compile(
-    r"^.{2,100}(?:\s+\|\s+|\s+at\s+).{2,100}$",
+    r"^.{2,100}(?:\s+\|\s+|\s+at\s+|\s+@\s+|\s+[–—]\s+).{2,100}$",
     re.IGNORECASE,
 )
 
@@ -165,9 +165,12 @@ def _extract_title_and_company(
     if " | " in first:
         title, company = first.split(" | ", 1)
         return title.strip() or None, company.strip() or None
-    at_match = re.match(r"(.+?)\s+at\s+(.+)", first, re.IGNORECASE)
+    at_match = re.match(r"(.+?)\s+(?:at|@)\s+(.+)", first, re.IGNORECASE)
     if at_match:
         return at_match.group(1).strip(), at_match.group(2).strip()
+    dash_match = re.match(r"(.+?)\s+[–—]\s+(.+)", first)
+    if dash_match:
+        return dash_match.group(1).strip(), dash_match.group(2).strip()
     return first or None, lines[1] if len(lines) > 1 else None
 
 

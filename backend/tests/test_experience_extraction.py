@@ -93,6 +93,25 @@ class WorkExperienceExtractionTests(unittest.TestCase):
         self.assertEqual(result[1]["company_name"], "Company B")
         self.assertEqual(result[1]["description"], "Created reports")
 
+    def test_extracts_role_and_company_separated_by_at_symbol(self):
+        result = extract_work_experience(
+            "WORK EXPERIENCE\nBackend Engineer @ Acme Labs 2023 - Present\n"
+            "• Designed APIs"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Backend Engineer")
+        self.assertEqual(result[0]["company_name"], "Acme Labs")
+        self.assertTrue(result[0]["is_current"])
+
+    def test_extracts_role_and_company_separated_by_em_dash(self):
+        result = extract_work_experience(
+            "EXPERIENCE\nData Analyst — Northwind 2022 - 2024\n"
+            "• Built dashboards"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["job_title"], "Data Analyst")
+        self.assertEqual(result[0]["company_name"], "Northwind")
+
     def test_stops_at_education_section(self):
         result = extract_work_experience(
             "EXPERIENCE\nDeveloper | Company A\n2024 - 2025\n"
