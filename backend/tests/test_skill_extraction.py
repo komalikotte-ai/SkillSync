@@ -35,6 +35,15 @@ class SkillExtractionTests(unittest.TestCase):
             result["soft_skills"]
         )
 
+    def test_extracts_cloud_provider_services_and_aliases(self):
+        result = extract_categorized_skills(
+            "S3, EC2, Lambda, CloudFormation, Azure Functions and BigQuery"
+        )
+        self.assertEqual(
+            result["cloud_devops"],
+            ["Amazon S3", "Amazon EC2", "AWS Lambda", "CloudFormation", "Azure Functions", "BigQuery"],
+        )
+
     def test_extracts_multiple_categories(self):
         result = extract_categorized_skills(
             "Python, React, PostgreSQL, Docker and problem solving."
